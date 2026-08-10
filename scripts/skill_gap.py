@@ -7,8 +7,12 @@
 #   (edit the USER_SKILLS and TARGET_ROLE variables at the bottom)
 # ──────────────────────────────────────────────────────────────────────────
 
-from engine import skill_gap_analysis, skill_roi, get_role_overview, hidden_roles
-from utils import format_skill_list, format_skill_importance_list
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from core.engine import skill_gap_analysis, skill_roi, get_role_overview, hidden_roles
+from core.utils import format_skill_list, format_skill_importance_list
 
 
 def print_skill_gap(user_skills, target_role):

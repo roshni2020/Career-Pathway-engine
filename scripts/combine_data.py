@@ -1,8 +1,15 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import pandas as pd
+from core.utils import is_tech_soc as is_tech_role
+
+_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 # ── Load files ─────────────────────────────────────────────────────────────
-skills = pd.read_csv("Skills.txt", sep="\t")
-occ    = pd.read_csv("Occupation Data.txt", sep="\t")
+skills = pd.read_csv(os.path.join(_DATA_DIR, "Skills.txt"), sep="\t")
+occ    = pd.read_csv(os.path.join(_DATA_DIR, "Occupation Data.txt"), sep="\t")
 
 skills.columns = skills.columns.str.strip()
 occ.columns    = occ.columns.str.strip()
@@ -11,22 +18,8 @@ occ.columns    = occ.columns.str.strip()
 skills_code_col = [c for c in skills.columns if "O*NET" in c and "Code" in c][0]
 occ_code_col    = [c for c in occ.columns   if "O*NET" in c and "Code" in c][0]
 
-# ── SOC major-group whitelist ─────────────────────────────────────────────
-# The first 2 digits of the SOC code identify the major occupational group.
-# We keep only groups relevant to a tech/data career platform.
-TECH_SOC_PREFIXES = (
-    "11",  # Management (IT managers, CTOs, project leads)
-    "13",  # Business & Financial (analysts, data/BI roles)
-    "15",  # Computer & Mathematical  ← core tech group
-    "17",  # Architecture & Engineering
-    "19",  # Life, Physical & Social Science (data scientists, researchers)
-)
-
-def is_tech_role(soc_code):
-    """Return True if the SOC code belongs to a tech-relevant major group."""
-    return str(soc_code).strip()[:2] in TECH_SOC_PREFIXES
-
-# Filter both files to tech roles only
+# Filter both files to tech roles only — see utils.is_tech_soc for the
+# SOC major-group whitelist.
 tech_mask_skills = skills[skills_code_col].apply(is_tech_role)
 tech_mask_occ    = occ[occ_code_col].apply(is_tech_role)
 
@@ -52,7 +45,7 @@ final = merged[["Title", "Element Name", "Data Value"]].copy()
 final.columns = ["Role", "Skill", "Importance"]
 final = final.drop_duplicates()
 
-final.to_csv("final_dataset.csv", index=False)
+final.to_csv(os.path.join(_DATA_DIR, "final_dataset.csv"), index=False)
 
 print(f"\nfinal_dataset.csv saved.")
 print(f"  Total rows    : {len(final)}")

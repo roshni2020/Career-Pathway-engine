@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Regenerable embedding caches — large binaries, recomputed on first run
+mapper/*.pkl
+
+# Secrets
+.env
+
+# Node
+node_modules/
+frontend/build/
+*.log
+
+# Runtime database
+career_helper.db
+
+# User-uploaded / test resumes — real PII, never commit
+data/resumes/
+data/resume_test_output.json
+*resume*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+.rocketride/
+.claude/
+.claude-flow/
+.pytest_cache/

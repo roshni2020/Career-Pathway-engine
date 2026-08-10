@@ -3,14 +3,37 @@
 # All public functions return plain dicts — no printing, no side effects.
 # ──────────────────────────────────────────────────────────────────────────
 
+import os
+import json
 import pandas as pd
-from utils import normalize_text, unique_list_keep_order, is_tech_soc
+from core.utils import normalize_text, unique_list_keep_order, is_tech_soc
 
+_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 # ── Load datasets once at import time ─────────────────────────────────────
-skills_df = pd.read_csv("final_dataset.csv")
+# career_dataset_v2.csv is a superset of the old final_dataset.csv: same
+# Role,Skill,Importance columns (backward-compatible), plus richer roles
+# (205 curated student-facing roles vs 244 raw O*NET tech roles) and real
+# tool-level skill names alongside the O*NET generic categories.
+skills_df = pd.read_csv(os.path.join(_DATA_DIR, "career_dataset_v2.csv"))
 
-occ_df = pd.read_csv("Occupation Data.txt", sep="\t")
+# data/proposed_skill_additions.csv is a reviewed, human-approved set of
+# extra role-skill rows (tools with no equivalent anywhere in career_dataset_v2.csv,
+# e.g. GATK, BWA, XGBoost — see mapper/generate_llm_aliases.py for how the gap
+# was found). Kept as a separate file rather than merged into career_dataset_v2.csv
+# itself — same pattern as custom_roles.json being a separate source combined
+# in at runtime — so the base dataset file stays exactly as delivered.
+_additions_path = os.path.join(_DATA_DIR, "proposed_skill_additions.csv")
+if os.path.exists(_additions_path):
+    _additions_df = pd.read_csv(_additions_path)[["Role", "Skill", "Importance", "Priority"]]
+    skills_df = pd.concat([skills_df, _additions_df], ignore_index=True)
+
+with open(os.path.join(_DATA_DIR, "career_dataset_v2.json"), encoding="utf-8") as f:
+    _role_metadata = {
+        normalize_text(role["Role"]): role for role in json.load(f)["roles"]
+    }
+
+occ_df = pd.read_csv(os.path.join(_DATA_DIR, "Occupation Data.txt"), sep="\t")
 occ_df.columns = occ_df.columns.str.strip()
 
 # Filter occupation data to tech roles only (keeps it consistent with the CSV)
@@ -22,6 +45,38 @@ _role_skills_cache = {
     normalize_text(role): group
     for role, group in skills_df.groupby("Role")
 }
+
+PRIORITY_WEIGHTS = {
+    "core": 5,
+    "market_core": 5,
+    "recommended": 3,
+    "curated_recommended": 3,
+    "supporting": 2,
+    "specialization": 1,
+}
+
+
+def combine_evidence_scores(skill_coverage, project_evidence):
+    """Explicit deterministic summary; the LLM never chooses this number."""
+    return round((skill_coverage * 0.60) + (project_evidence * 0.40), 2)
+
+
+PROJECT_EVIDENCE_DIMENSIONS = {
+    "build": {"python", "typescript", "javascript", "fastapi", "flask", "apis", "api integration", "react"},
+    "ai": {"rag", "llm APIs", "openai api", "anthropic claude api", "langchain", "llamaindex", "fine-tuning", "prompt engineering"},
+    "data": {"sql", "postgresql", "vector databases", "faiss", "pinecone", "weaviate", "etl"},
+    "quality": {"testing", "pytest", "evaluation", "llm evaluation", "monitoring"},
+    "delivery": {"docker", "kubernetes", "aws", "azure", "gcp", "ci/cd pipelines", "vercel"},
+}
+
+
+def calculate_project_evidence_score(skills):
+    normalized = {str(skill).strip().lower() for skill in skills}
+    dimensions = {
+        name: bool(normalized & {item.lower() for item in members})
+        for name, members in PROJECT_EVIDENCE_DIMENSIONS.items()
+    }
+    return sum(dimensions.values()) * 20, dimensions
 
 
 # ── Internal helpers ───────────────────────────────────────────────────────
@@ -46,6 +101,21 @@ def get_exact_role_skills(role_name):
     if group is None:
         return pd.DataFrame()
     return group.sort_values(by="Importance", ascending=False)
+
+
+def calculate_skill_scores(role_skills, matched_skills, normalizer=normalize_text):
+    """Return priority-weighted readiness and unweighted skill coverage."""
+    weights = {}
+    for skill in role_skills:
+        key = normalizer(skill["Skill"])
+        priority = str(skill.get("Priority") or "").lower()
+        weights[key] = max(weights.get(key, 0), PRIORITY_WEIGHTS.get(priority, 1))
+
+    matched = {normalizer(skill) for skill in matched_skills} & weights.keys()
+    total_weight = sum(weights.values())
+    readiness = sum(weights[key] for key in matched) / total_weight * 100 if total_weight else 0
+    coverage = len(matched) / len(weights) * 100 if weights else 0
+    return round(readiness, 2), round(coverage, 2)
 
 
 def find_closest_roles_with_skills(role_name, limit=5):
@@ -113,10 +183,23 @@ def get_role_overview(role_name):
       - fallback_skills (dict)         — if falling back
     """
     occ_match = find_role_in_occupation_data(role_name)
+    exact_skills = get_exact_role_skills(role_name)
 
     if occ_match is None:
+        if not exact_skills.empty:
+            metadata = _role_metadata.get(normalize_text(role_name), {})
+            return {
+                "found_in_occupation_data": False,
+                "found_in_career_dataset": True,
+                "searched_role": role_name,
+                "matched_role": exact_skills["Role"].iloc[0],
+                "description": metadata.get("Description", ""),
+                "has_exact_skill_data": True,
+                "skills": exact_skills[["Skill", "Importance", "Priority"]].to_dict(orient="records"),
+            }
         return {
             "found_in_occupation_data": False,
+            "found_in_career_dataset": False,
             "searched_role": role_name,
             "message": f"'{role_name}' was not found in the occupation dataset."
         }
@@ -128,11 +211,12 @@ def get_role_overview(role_name):
     if not exact_skills.empty:
         return {
             "found_in_occupation_data": True,
+            "found_in_career_dataset": True,
             "searched_role": role_name,
             "matched_role": exact_title,
             "description": description,
             "has_exact_skill_data": True,
-            "skills": exact_skills[["Skill", "Importance"]].to_dict(orient="records")
+            "skills": exact_skills[["Skill", "Importance", "Priority"]].to_dict(orient="records")
         }
 
     # No exact skill data — fall back to closest matching roles
@@ -187,7 +271,9 @@ def skill_gap_analysis(user_skills, target_role):
     matched = sorted([role_skills_map[k] for k in role_skills_map if k in user_skill_set])
     missing = sorted([role_skills_map[k] for k in role_skills_map if k not in user_skill_set])
 
-    match_score = (len(matched) / len(role_skills_map)) * 100 if role_skills_map else 0
+    match_score, skill_coverage = calculate_skill_scores(
+        exact_skills.to_dict(orient="records"), matched
+    )
 
     missing_df = exact_skills[
         exact_skills["Skill"].isin(missing)
@@ -195,7 +281,8 @@ def skill_gap_analysis(user_skills, target_role):
 
     return {
         "target_role": target_role,
-        "match_score": round(match_score, 2),
+        "match_score": match_score,
+        "skill_coverage": skill_coverage,
         "matched_skills": matched,
         "missing_skills": missing,
         "recommended_next_skills": (
@@ -292,18 +379,12 @@ def skill_roi(user_skills, target_role, top_n=10):
     Rank missing skills by their ROI — how much each missing skill
     would improve the user's match score for the target role.
 
-    Since each skill contributes equally to match_score (1/total_skills),
-    ROI here = Importance score. Higher importance = learn this first.
-
     Returns a list of dicts: {skill, importance, new_match_score_if_learned}
     """
     gap = skill_gap_analysis(user_skills, target_role)
 
     if "message" in gap:
         return gap  # pass error through
-
-    total_skills = len(gap["matched_skills"]) + len(gap["missing_skills"])
-    score_per_skill = (1 / total_skills) * 100 if total_skills else 0
 
     exact_skills = get_exact_role_skills(target_role)
     missing_df = exact_skills[
@@ -312,10 +393,13 @@ def skill_roi(user_skills, target_role, top_n=10):
 
     current_score = gap["match_score"]
     roi_list = []
-    running_score = current_score
+    learned = list(gap["matched_skills"])
 
     for _, row in missing_df.iterrows():
-        running_score = round(running_score + score_per_skill, 2)
+        learned.append(row["Skill"])
+        running_score, _ = calculate_skill_scores(
+            exact_skills.to_dict(orient="records"), learned
+        )
         roi_list.append({
             "skill":               row["Skill"],
             "importance":          row["Importance"],

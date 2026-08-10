@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.env
+data/resumes/
+data/resume_test_output.json
+data/final_dataset.csv
+data/career_dataset_v2.json
+data/career_dataset_v2.xlsx
+data/Skills.txt
+frontend/node_modules/
+frontend/build/
+docs/
+.claude/
+.github/

@@ -1,0 +1,133 @@
+Role,Skill,Importance,SkillCategory,Priority,Notes
+AI Engineer,BERT,3.5,technical_tool,curated_recommended,NLP model architecture; scale matches AI Engineer's existing curated_recommended tier (Hugging Face LangChain etc at 3.5)
+NLP Engineer,BERT,4.0,technical_tool,recommended,Core NLP model family; scale matches NLP Engineer's PyTorch/TensorFlow tier
+AI Engineer,GPT,3.5,technical_tool,curated_recommended,LLM architecture family
+NLP Engineer,GPT,3.5,technical_tool,curated_recommended,LLM architecture family
+ML Engineer,LSTM,3.5,technical_tool,curated_recommended,Sequence model architecture
+NLP Engineer,LSTM,3.5,technical_tool,curated_recommended,Sequence model architecture
+Data Scientist,KNN,3.0,technical_tool,specialization,Classic ML algorithm; lower tier than the role's core stack (pandas/sklearn)
+ML Engineer,KNN,3.0,technical_tool,specialization,Classic ML algorithm
+Data Scientist,SVM,3.0,technical_tool,specialization,Classic ML algorithm
+ML Engineer,SVM,3.0,technical_tool,specialization,Classic ML algorithm
+NLP Engineer,TF-IDF,3.5,technical_tool,curated_recommended,Classic text vectorization technique still widely used
+Data Scientist,TF-IDF,3.0,technical_tool,specialization,Text feature engineering technique
+NLP Engineer,VADER,3.0,technical_tool,specialization,Sentiment-analysis-specific tool; narrower use case
+NLP Engineer,Word2Vec,3.5,technical_tool,curated_recommended,Word embedding technique
+NLP Engineer,GloVe,3.5,technical_tool,curated_recommended,Word embedding technique
+Data Scientist,XGBoost,4.0,technical_tool,recommended,Extremely common gradient-boosting library for tabular ML
+ML Engineer,XGBoost,4.0,technical_tool,recommended,Extremely common gradient-boosting library
+Data Scientist,LightGBM,3.5,technical_tool,curated_recommended,Gradient-boosting library
+ML Engineer,LightGBM,3.5,technical_tool,curated_recommended,Gradient-boosting library
+Data Scientist,CatBoost,3.0,technical_tool,specialization,Gradient-boosting library; less common than XGBoost/LightGBM
+ML Engineer,Keras,3.5,technical_tool,curated_recommended,High-level deep-learning API commonly paired with TensorFlow
+AI Engineer,ONNX,3.0,technical_tool,specialization,Model interchange/deployment format
+ML Engineer,ONNX,3.5,technical_tool,curated_recommended,Model deployment format; more central to ML Eng's deployment focus
+Data Scientist,Matplotlib,3.5,technical_tool,curated_recommended,Standard Python plotting library; role already lists Data visualization generically
+Data Scientist,Seaborn,3.0,technical_tool,specialization,Statistical plotting library built on matplotlib
+Data Scientist,Plotly,3.0,technical_tool,specialization,Interactive plotting library
+Data Scientist,Streamlit,3.0,technical_tool,specialization,Common tool for quick data-app demos
+Data Scientist,Dash,3.0,technical_tool,specialization,Interactive dashboard framework
+Data Scientist,Pickle,2.75,technical_tool,supporting,Python serialization utility; ubiquitous but low-signal on its own
+Bioinformatics Scientists,GATK,4.25,technical_tool,market_core,Standard variant-calling toolkit; scale matches role's existing market_core tools (Bioconductor Git Python etc)
+Computational Biology Engineer,GATK,4.5,technical_tool,core,Standard variant-calling toolkit; scale matches role's core tier
+Bioinformatics Scientists,BWA,4.25,technical_tool,market_core,Standard sequence aligner
+Computational Biology Engineer,BWA,4.5,technical_tool,core,Standard sequence aligner
+Bioinformatics Scientists,samtools,4.25,technical_tool,market_core,Standard NGS file-manipulation toolkit
+Computational Biology Engineer,samtools,4.5,technical_tool,core,Standard NGS file-manipulation toolkit
+Bioinformatics Scientists,bowtie,3.75,technical_tool,recommended,Sequence aligner; alternative to BWA
+Bioinformatics Scientists,STAR aligner,3.75,technical_tool,recommended,RNA-seq specific aligner
+Bioinformatics Scientists,DESeq2,3.75,technical_tool,recommended,Differential gene expression analysis (R/Bioconductor)
+Computational Biology Engineer,DESeq2,3.75,technical_tool,recommended,Differential gene expression analysis
+Bioinformatics Scientists,edgeR,3.75,technical_tool,recommended,Differential gene expression analysis; alternative to DESeq2
+Bioinformatics Scientists,Biopython,4.0,technical_tool,recommended,Python bioinformatics library; parallels Bioconductor for R
+Computational Biology Engineer,Biopython,4.0,technical_tool,recommended,Python bioinformatics library
+Bioinformatics Scientists,PLINK,3.5,technical_tool,curated_recommended,Genome-wide association study (GWAS) toolkit
+Biostatisticians,PLINK,3.5,technical_tool,curated_recommended,GWAS statistical analysis toolkit
+Bioinformatics Scientists,VCFtools,3.5,technical_tool,curated_recommended,Variant-call-format file utility
+Bioinformatics Scientists,IGV,3.5,technical_tool,curated_recommended,Genome visualization tool (Integrative Genomics Viewer)
+Bioinformatics Scientists,Nextflow,4.0,technical_tool,recommended,Bioinformatics pipeline/workflow manager
+Computational Biology Engineer,Nextflow,3.75,technical_tool,recommended,Bioinformatics pipeline/workflow manager; role already lists Workflow Management generically
+Bioinformatics Scientists,SnpEff,3.5,technical_tool,curated_recommended,Variant annotation tool
+Bioinformatics Scientists,ANNOVAR,3.5,technical_tool,curated_recommended,Variant annotation tool; alternative to SnpEff
+Bioinformatics Scientists,Cytoscape,3.5,technical_tool,curated_recommended,Biological network visualization tool
+Bioinformatics Scientists,PyMOL,3.5,technical_tool,curated_recommended,Molecular structure visualization tool
+Clinical Research Coordinators,LIMS,4.0,technical_tool,recommended,Laboratory Information Management System; core to lab sample tracking workflows
+Clinical Data Managers,LIMS,4.0,technical_tool,recommended,Laboratory Information Management System
+Biological Technicians,LIMS,3.75,technical_tool,recommended,Laboratory Information Management System
+Molecular and Cellular Biologists,PCR,4.25,technical_tool,market_core,Foundational wet-lab molecular biology technique
+Biological Technicians,PCR,4.25,technical_tool,market_core,Foundational wet-lab molecular biology technique
+Biologists,PCR,4.0,technical_tool,recommended,Foundational wet-lab molecular biology technique
+Molecular and Cellular Biologists,qPCR,4.0,technical_tool,recommended,Quantitative PCR variant; common in gene-expression work
+Molecular and Cellular Biologists,Western Blot,4.0,technical_tool,recommended,Standard protein-detection technique
+Biological Technicians,Western Blot,3.75,technical_tool,recommended,Standard protein-detection technique
+Molecular and Cellular Biologists,Flow Cytometry,3.75,technical_tool,recommended,Cell-analysis technique
+Microbiologists,Flow Cytometry,3.5,technical_tool,curated_recommended,Cell-analysis technique
+Molecular and Cellular Biologists,Sanger Sequencing,3.75,technical_tool,recommended,Classic DNA sequencing method; still used for validation
+Bioinformatics Technicians,Sanger Sequencing,3.5,technical_tool,curated_recommended,Classic DNA sequencing method
+Molecular and Cellular Biologists,CRISPR-Cas9,4.0,technical_tool,recommended,Gene-editing technique; high current relevance
+Zoologists and Wildlife Biologists,CRISPR-Cas9,2.75,technical_tool,supporting,Lower relevance to this specific role's typical fieldwork focus
+Full Stack Developer,Svelte,3.0,technical_tool,specialization,Frontend framework; alternative to React/Vue with smaller market share
+Full Stack Developer,Webpack,3.5,technical_tool,curated_recommended,Standard JS build tool
+Full Stack Developer,Vite,3.5,technical_tool,curated_recommended,Modern JS build tool; increasingly replacing Webpack
+Full Stack Developer,Jest,3.5,technical_tool,curated_recommended,Standard JS testing framework
+Backend Engineer,Jest,3.0,technical_tool,specialization,JS testing framework; less central for a backend-focused role
+Backend Engineer,Swagger,3.5,technical_tool,curated_recommended,API documentation tooling
+Backend Engineer,OpenAPI,3.5,technical_tool,curated_recommended,API specification standard; closely tied to Swagger
+Full Stack Developer,OpenAPI,3.0,technical_tool,specialization,API specification standard
+Backend Engineer,JWT,4.0,technical_tool,recommended,Standard auth token format
+Full Stack Developer,JWT,3.5,technical_tool,curated_recommended,Standard auth token format
+Backend Engineer,OAuth,4.0,technical_tool,recommended,Standard auth protocol
+Full Stack Developer,OAuth,3.5,technical_tool,curated_recommended,Standard auth protocol
+Backend Engineer,Nginx,3.5,technical_tool,curated_recommended,Standard web server/reverse proxy
+DevOps Engineer,Nginx,3.5,technical_tool,curated_recommended,Standard web server/reverse proxy
+Backend Engineer,RabbitMQ,3.5,technical_tool,curated_recommended,Message broker; role already lists Kafka as an alternative
+Backend Engineer,Celery,3.5,technical_tool,curated_recommended,Python task queue commonly paired with Django/FastAPI
+DevOps Engineer,CircleCI,3.0,technical_tool,specialization,CI tool; role already covers Jenkins/GitLab CI as the primary examples
+DevOps Engineer,Elasticsearch,3.5,technical_tool,curated_recommended,Standard log/search aggregation tool
+Data Engineer,Elasticsearch,3.0,technical_tool,specialization,Search/aggregation tool; secondary to the role's core data-warehouse stack
+DevOps Engineer,Logstash,3.0,technical_tool,specialization,Log-pipeline tool; part of the Elastic stack alongside Elasticsearch/Kibana
+DevOps Engineer,Kibana,3.0,technical_tool,specialization,Log-visualization tool; part of the Elastic stack
+AI Engineer,Librosa,2.75,technical_tool,supporting,Audio-processing library; narrow use case (audio ML) relative to role's general scope
+ML Engineer,Librosa,2.75,technical_tool,supporting,Audio-processing library; narrow use case
+Solutions Architect,AWS,4.5,technical_tool,core,New role; researched via Indeed/LinkedIn solutions-architect job description guides Aug 2026; most universally required cloud platform across postings
+Solutions Architect,System Design,4.5,technical_tool,core,New role; core architectural skill per research (scalability/availability/performance design); no existing dataset equivalent so added as a new skill entry
+Solutions Architect,SQL,4.25,technical_tool,core,New role; database fundamentals consistently listed
+Solutions Architect,Docker,4.0,technical_tool,recommended,New role; containerization consistently listed
+Solutions Architect,Kubernetes,4.0,technical_tool,recommended,New role; orchestration consistently listed
+Solutions Architect,Terraform,4.0,technical_tool,recommended,New role; infrastructure-as-code heavily emphasized in postings
+Solutions Architect,REST APIs,4.0,technical_tool,recommended,New role; API design fundamentals
+Solutions Architect,Azure,3.75,technical_tool,recommended,New role; second most common cloud platform after AWS
+Solutions Architect,GCP,3.5,technical_tool,curated_recommended,New role; third major cloud platform
+Solutions Architect,Python,3.5,technical_tool,curated_recommended,New role; common scripting/automation language
+Solutions Architect,Java,3.5,technical_tool,curated_recommended,New role; common in enterprise architecture postings
+Solutions Architect,CI/CD,3.5,technical_tool,curated_recommended,New role; deployment pipeline fundamentals
+Solutions Architect,PostgreSQL,3.25,technical_tool,curated_recommended,New role; representative relational database
+Solutions Architect,Git,3.25,technical_tool,curated_recommended,New role; version control fundamentals
+Solutions Architect,Kafka,3.0,technical_tool,specialization,New role; event-streaming architecture; common but not universal
+Solutions Architect,GraphQL,2.75,technical_tool,specialization,New role; API technology; narrower than REST
+Solutions Architect,MongoDB,2.75,technical_tool,specialization,New role; representative NoSQL database
+Solutions Architect,Redis,2.75,technical_tool,specialization,New role; caching layer; common but not universal
+Solutions Architect,Critical Thinking,4.0,essential_skill,core,New role; research explicitly names "problem-solving mindset with the ability to address complex technical challenges" as essential
+Solutions Architect,Communication,4.0,essential_skill,core,New role; research explicitly names "excellent communication and collaboration skills" as essential for cross-functional/business-facing work
+Solutions Architect,Complex Problem Solving,3.5,transferable_skill,recommended,New role; bridging business requirements and technical implementation
+Solutions Architect,Writing,3.0,essential_skill,recommended,New role; architecture docs and proposals
+Forward Deployed Engineer,Python,4.5,technical_tool,core,New role; researched via Palantir's official job posting and Netguru/Pragmatic Engineer role guides Aug 2026; primary language named directly
+Forward Deployed Engineer,AWS,4.25,technical_tool,core,New role; Palantir posting requires 3+ years on AWS/Azure/GCP-class cloud platforms
+Forward Deployed Engineer,RAG,4.0,technical_tool,recommended,New role; retrieval-augmented generation named as a core technique in role guides
+Forward Deployed Engineer,LLM APIs,4.0,technical_tool,recommended,New role; LLM integration is central to the modern FDE role per role guides
+Forward Deployed Engineer,ETL,4.0,technical_tool,recommended,New role; Palantir posting requires 3+ years hands-on ETL/ELT and data-warehousing experience
+Forward Deployed Engineer,TypeScript,3.75,technical_tool,recommended,New role; named directly alongside Python in Palantir's official posting
+Forward Deployed Engineer,Docker,3.5,technical_tool,curated_recommended,New role; deployment fundamentals per role guides
+Forward Deployed Engineer,Prompt Engineering,3.5,technical_tool,curated_recommended,New role; named directly in role guides
+Forward Deployed Engineer,SQL,3.5,technical_tool,curated_recommended,New role; data engineering fundamentals
+Forward Deployed Engineer,Vector Databases,3.25,technical_tool,curated_recommended,New role; pgvector/Pinecone/Weaviate named directly in role guides
+Forward Deployed Engineer,LangChain,3.25,technical_tool,curated_recommended,New role; named directly in role guides
+Forward Deployed Engineer,CI/CD pipelines,3.0,technical_tool,specialization,New role; named directly in role guides
+Forward Deployed Engineer,Git,3.0,technical_tool,specialization,New role; version control fundamentals
+Forward Deployed Engineer,MLflow,2.75,technical_tool,specialization,New role; named directly in role guides for model versioning/evaluation
+Forward Deployed Engineer,Kubernetes,2.75,technical_tool,specialization,New role; deployment infrastructure; narrower than Docker for this role
+Forward Deployed Engineer,Fine-tuning,2.75,technical_tool,specialization,New role; model customization work per role guides
+Forward Deployed Engineer,Critical Thinking,4.0,essential_skill,core,New role; "creative problem-solving" and rapid prototyping under ambiguity named directly
+Forward Deployed Engineer,Communication,4.25,essential_skill,core,New role; Palantir posting explicitly requires a "high-empathy communicator who can manage a multi-million dollar relationship" - weighted above typical SWE roles for this reason
+Forward Deployed Engineer,Complex Problem Solving,4.0,transferable_skill,core,New role; "creative problem-solving" named directly as a defining trait of the role
+Forward Deployed Engineer,Coordination,3.25,transferable_skill,recommended,New role; embeds directly with customers and coordinates roadmap from prototype to scaled deployment

@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: pathlyst_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: career_helper
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: career_helper
+    volumes:
+      - career_helper_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    # Bound to loopback only — reachable from this machine (e.g. a local
+    # backend running outside Docker) but never from the network or, on the
+    # server, the public internet.
+
+  backend:
+    build: .
+    container_name: pathlyst_backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://career_helper:${POSTGRES_PASSWORD}@postgres:5432/career_helper
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    container_name: pathlyst_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - backend
+
+volumes:
+  career_helper_pgdata:

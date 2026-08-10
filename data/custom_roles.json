@@ -1,0 +1,1196 @@
+{
+  "AI Engineer": {
+    "description": "Designs and deploys AI systems using LLMs, RAG pipelines, and production infrastructure.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "3-7",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "LangChain",
+      "LlamaIndex",
+      "RAG",
+      "Vector Databases",
+      "Pinecone",
+      "FAISS",
+      "Weaviate",
+      "OpenAI API",
+      "Anthropic Claude API",
+      "Hugging Face",
+      "Fine-tuning",
+      "LoRA",
+      "RLHF",
+      "Prompt Engineering",
+      "AWS SageMaker",
+      "GCP Vertex AI",
+      "Azure ML",
+      "Docker",
+      "Kubernetes",
+      "FastAPI",
+      "Git",
+      "CI/CD pipelines"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Problem Solving",
+      "Collaboration",
+      "Adaptability",
+      "Critical Thinking"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Machine Learning – Specialty",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Azure AI Engineer Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-ai-engineer/",
+        "free": false
+      },
+      {
+        "name": "Google Cloud Professional Machine Learning Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+        "free": false
+      },
+      {
+        "name": "Hugging Face Course Certificate",
+        "provider": "Hugging Face",
+        "url": "https://huggingface.co/learn",
+        "free": true
+      }
+    ],
+    "interview_tips": [
+      "Be ready to explain RAG pipeline end to end",
+      "Know the difference between fine-tuning and prompt engineering",
+      "Discuss vector database selection (Pinecone vs FAISS vs Weaviate)",
+      "Expect questions on LLM deployment with FastAPI/Docker/K8s"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "Science": [
+        "ML algorithms",
+        "Statistics",
+        "Research"
+      ],
+      "Systems Analysis": [
+        "System design",
+        "Architecture"
+      ],
+      "Technology Design": [
+        "RAG",
+        "Vector databases",
+        "APIs"
+      ]
+    }
+  },
+  "ML Engineer": {
+    "description": "Builds scalable ML models, from research to production deployment and monitoring.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "Scikit-learn",
+      "MLflow",
+      "Kubeflow",
+      "Docker",
+      "Kubernetes",
+      "AWS SageMaker",
+      "GCP Vertex AI",
+      "Azure ML",
+      "SQL",
+      "Apache Spark",
+      "Airflow",
+      "Git",
+      "CI/CD"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication",
+      "Collaboration",
+      "Adaptability",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Machine Learning – Specialty",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+        "free": false
+      },
+      {
+        "name": "Google Cloud Professional Machine Learning Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Azure AI Engineer Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-ai-engineer/",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Explain model lifecycle from notebook to production",
+      "Discuss model monitoring and drift detection",
+      "Be prepared for feature engineering and MLOps questions"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "SQL",
+        "PyTorch"
+      ],
+      "Science": [
+        "Statistics",
+        "Machine learning",
+        "Model evaluation"
+      ],
+      "Systems Analysis": [
+        "ML pipelines",
+        "Monitoring",
+        "Deployment"
+      ],
+      "Technology Design": [
+        "APIs",
+        "Orchestration",
+        "Cloud ML platforms"
+      ]
+    }
+  },
+  "Data Scientist": {
+    "description": "Analyzes complex datasets to uncover insights and build predictive models.",
+    "soc_equivalent": "Data Scientists",
+    "experience_years": "2-5",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "R",
+      "SQL",
+      "Pandas",
+      "NumPy",
+      "Scikit-learn",
+      "TensorFlow",
+      "Tableau",
+      "Power BI",
+      "Jupyter",
+      "Statistics",
+      "A/B testing",
+      "Machine learning",
+      "Data visualization",
+      "Feature engineering"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Problem Solving",
+      "Business Acumen",
+      "Critical Thinking",
+      "Storytelling"
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Certified: Azure Data Scientist Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-data-scientist/",
+        "free": false
+      },
+      {
+        "name": "Google Professional Data Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/data-engineer",
+        "free": false
+      },
+      {
+        "name": "IBM Data Science Professional Certificate",
+        "provider": "IBM",
+        "url": "https://www.coursera.org/professional-certificates/ibm-data-science",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Master SQL, statistics, and business case analysis",
+      "Be ready for experiment design and A/B testing",
+      "Explain model interpretability and stakeholder communication"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "SQL",
+        "R"
+      ],
+      "Science": [
+        "Statistics",
+        "Machine learning",
+        "Experimentation"
+      ],
+      "Systems Analysis": [
+        "Requirements analysis",
+        "Metrics",
+        "Reporting"
+      ],
+      "Technology Design": [
+        "Dashboards",
+        "Pipelines",
+        "Modeling"
+      ]
+    }
+  },
+  "Data Engineer": {
+    "description": "Constructs scalable data pipelines and maintains data infrastructure.",
+    "soc_equivalent": "Database Architects",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "SQL",
+      "Python",
+      "Apache Spark",
+      "Airflow",
+      "Kafka",
+      "dbt",
+      "Snowflake",
+      "Databricks",
+      "Azure Data Factory",
+      "AWS Glue",
+      "BigQuery",
+      "Redshift",
+      "Delta Lake",
+      "ETL",
+      "Data modeling",
+      "Linux",
+      "Git"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Collaboration",
+      "Problem Solving",
+      "Ownership",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "Google Professional Data Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/data-engineer",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Azure Data Engineer Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-data-engineer/",
+        "free": false
+      },
+      {
+        "name": "AWS Certified Data Engineer – Associate",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/",
+        "free": false
+      },
+      {
+        "name": "Databricks Certified Data Engineer Associate",
+        "provider": "Databricks",
+        "url": "https://www.databricks.com/learn/certification/data-engineer-associate",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Demonstrate SQL optimization and data modeling",
+      "Explain batch vs streaming pipelines",
+      "Discuss data quality and lineage tracking"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "SQL",
+        "Python",
+        "Scala"
+      ],
+      "Science": [
+        "Data quality",
+        "Statistics",
+        "ETL validation"
+      ],
+      "Systems Analysis": [
+        "Data architecture",
+        "Workflow design",
+        "Optimization"
+      ],
+      "Technology Design": [
+        "Pipelines",
+        "Warehousing",
+        "Streaming"
+      ]
+    }
+  },
+  "DevOps Engineer": {
+    "description": "Automates infrastructure, CI/CD, and operations for reliable software delivery.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "3-7",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "AWS",
+      "Azure",
+      "GCP",
+      "Linux",
+      "Bash",
+      "Python",
+      "Jenkins",
+      "GitLab CI",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "Ansible",
+      "Prometheus",
+      "Grafana",
+      "Helm"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Adaptability",
+      "Collaboration",
+      "Problem Solving",
+      "Ownership"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified DevOps Engineer – Professional",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-devops-engineer-professional/",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: DevOps Engineer Expert",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/devops-engineer/",
+        "free": false
+      },
+      {
+        "name": "Google Professional Cloud DevOps Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/cloud-devops-engineer",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Design secure CI/CD pipelines",
+      "Explain IaC and observability stacks",
+      "Discuss incident response and blameless postmortems"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "Bash",
+        "PowerShell"
+      ],
+      "Science": [
+        "Monitoring metrics",
+        "Reliability analysis",
+        "Automation"
+      ],
+      "Systems Analysis": [
+        "Infrastructure design",
+        "Release engineering",
+        "Observability"
+      ],
+      "Technology Design": [
+        "CI/CD",
+        "Containers",
+        "Infrastructure as code"
+      ]
+    }
+  },
+  "Cloud Engineer": {
+    "description": "Architects cloud infrastructure and migrates applications to cloud platforms.",
+    "soc_equivalent": "Network and Computer Systems Administrators",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "AWS",
+      "GCP",
+      "Azure",
+      "Terraform",
+      "Docker",
+      "Kubernetes",
+      "IAM",
+      "VPC",
+      "CloudWatch",
+      "Azure Monitor",
+      "BigQuery",
+      "Cloud Storage",
+      "Networking",
+      "Linux",
+      "Git"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication",
+      "Collaboration",
+      "Adaptability",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Solutions Architect – Associate",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Azure Administrator Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-administrator/",
+        "free": false
+      },
+      {
+        "name": "Google Associate Cloud Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/cloud-engineer",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Compare AWS/GCP/Azure services",
+      "Design secure multi-region architectures",
+      "Optimize cloud costs and performance"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "Bash"
+      ],
+      "Science": [
+        "Cloud economics",
+        "Performance analysis",
+        "Security basics"
+      ],
+      "Systems Analysis": [
+        "Architecture",
+        "Capacity planning",
+        "Troubleshooting"
+      ],
+      "Technology Design": [
+        "Cloud infrastructure",
+        "Networking",
+        "Containers"
+      ]
+    }
+  },
+  "Full Stack Developer": {
+    "description": "Develops complete web applications from frontend to backend.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "1-5",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Express",
+      "HTML",
+      "CSS",
+      "REST APIs",
+      "GraphQL",
+      "SQL",
+      "MongoDB",
+      "PostgreSQL",
+      "Git",
+      "Docker",
+      "Next.js",
+      "CI/CD"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Collaboration",
+      "Problem Solving",
+      "Time Management",
+      "Adaptability"
+    ],
+    "certifications": [
+      {
+        "name": "Meta Front-End Developer Professional Certificate",
+        "provider": "Meta",
+        "url": "https://www.coursera.org/professional-certificates/meta-front-end-developer",
+        "free": false
+      },
+      {
+        "name": "AWS Certified Developer – Associate",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Solve JavaScript/React coding problems",
+      "Design REST/GraphQL APIs",
+      "Discuss state management patterns"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "JavaScript",
+        "TypeScript",
+        "SQL"
+      ],
+      "Science": [
+        "Testing",
+        "Debugging",
+        "Performance"
+      ],
+      "Systems Analysis": [
+        "Requirements",
+        "Architecture",
+        "Integration"
+      ],
+      "Technology Design": [
+        "APIs",
+        "Web apps",
+        "Databases"
+      ]
+    }
+  },
+  "Backend Engineer": {
+    "description": "Builds scalable server-side systems, APIs, and data services.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Java",
+      "Python",
+      "Go",
+      "Node.js",
+      "Spring Boot",
+      "Django",
+      "FastAPI",
+      "REST APIs",
+      "GraphQL",
+      "SQL",
+      "PostgreSQL",
+      "Redis",
+      "Kafka",
+      "Docker",
+      "Kubernetes",
+      "Git"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication",
+      "Collaboration",
+      "Ownership",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "Oracle Certified Professional, Java SE",
+        "provider": "Oracle",
+        "url": "https://education.oracle.com/",
+        "free": false
+      },
+      {
+        "name": "AWS Certified Developer – Associate",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Solve database optimization problems",
+      "Design microservices architecture",
+      "Discuss caching and async patterns"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Java",
+        "Python",
+        "Go"
+      ],
+      "Science": [
+        "Algorithms",
+        "Testing",
+        "Performance"
+      ],
+      "Systems Analysis": [
+        "Service design",
+        "Scalability",
+        "Reliability"
+      ],
+      "Technology Design": [
+        "APIs",
+        "Databases",
+        "Microservices"
+      ]
+    }
+  },
+  "Cybersecurity Analyst": {
+    "description": "Monitors threats, investigates incidents, and implements security controls.",
+    "soc_equivalent": "Information Security Analysts",
+    "experience_years": "1-5",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "SIEM",
+      "Splunk",
+      "EDR",
+      "Incident response",
+      "Vulnerability assessment",
+      "Threat hunting",
+      "Network security",
+      "Cloud security",
+      "IAM",
+      "Firewall",
+      "Endpoint security",
+      "NIST",
+      "CIS Controls",
+      "Python",
+      "Linux"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Attention to Detail",
+      "Problem Solving",
+      "Critical Thinking",
+      "Collaboration"
+    ],
+    "certifications": [
+      {
+        "name": "CompTIA Security+",
+        "provider": "CompTIA",
+        "url": "https://www.comptia.org/certifications/security",
+        "free": false
+      },
+      {
+        "name": "Certified Ethical Hacker (CEH)",
+        "provider": "EC-Council",
+        "url": "https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh/",
+        "free": false
+      },
+      {
+        "name": "GIAC Security Essentials (GSEC)",
+        "provider": "GIAC",
+        "url": "https://www.giac.org/certifications/security-essentials-gsec/",
+        "free": false
+      },
+      {
+        "name": "CompTIA CySA+",
+        "provider": "CompTIA",
+        "url": "https://www.comptia.org/certifications/cybersecurity-analyst",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Walk through incident response scenarios",
+      "Explain SIEM alerting and triage",
+      "Discuss threat hunting techniques"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "Scripting"
+      ],
+      "Science": [
+        "Threat analysis",
+        "Forensics",
+        "Detection logic"
+      ],
+      "Systems Analysis": [
+        "Risk assessment",
+        "Monitoring",
+        "Incident response"
+      ],
+      "Technology Design": [
+        "Security controls",
+        "SIEM",
+        "Network defense"
+      ]
+    }
+  },
+  "NLP Engineer": {
+    "description": "Develops natural language processing systems and LLM applications.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "Hugging Face",
+      "Transformers",
+      "spaCy",
+      "NLTK",
+      "RAG",
+      "LangChain",
+      "OpenAI API",
+      "Fine-tuning",
+      "Prompt Engineering",
+      "Vector Databases",
+      "FAISS",
+      "Docker",
+      "FastAPI"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Problem Solving",
+      "Research Mindset",
+      "Collaboration",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Machine Learning – Specialty",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+        "free": false
+      },
+      {
+        "name": "Google Cloud Professional Machine Learning Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Compare transformer architectures",
+      "Discuss evaluation metrics for NLP tasks",
+      "Explain hallucination mitigation strategies"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "PyTorch"
+      ],
+      "Science": [
+        "NLP",
+        "Statistics",
+        "Model evaluation"
+      ],
+      "Systems Analysis": [
+        "Pipeline design",
+        "Retrieval",
+        "Evaluation"
+      ],
+      "Technology Design": [
+        "LLMs",
+        "RAG",
+        "APIs"
+      ]
+    }
+  },
+  "Computer Vision Engineer": {
+    "description": "Creates computer vision models for image/video analysis and automation.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "2-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "PyTorch",
+      "TensorFlow",
+      "OpenCV",
+      "CNNs",
+      "YOLO",
+      "Pandas",
+      "NumPy",
+      "Object detection",
+      "Image segmentation",
+      "MLOps",
+      "Docker",
+      "Kubernetes",
+      "CUDA"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication",
+      "Collaboration",
+      "Research Mindset",
+      "Attention to Detail"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Machine Learning – Specialty",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+        "free": false
+      },
+      {
+        "name": "TensorFlow Developer Certificate",
+        "provider": "Google",
+        "url": "https://www.tensorflow.org/certificate",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Explain detection vs segmentation use cases",
+      "Discuss data augmentation strategies",
+      "Be ready for real-time inference optimization"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "PyTorch"
+      ],
+      "Science": [
+        "Image processing",
+        "Model evaluation",
+        "Computer vision"
+      ],
+      "Systems Analysis": [
+        "Pipeline design",
+        "Latency",
+        "Monitoring"
+      ],
+      "Technology Design": [
+        "Detection systems",
+        "APIs",
+        "Deployment"
+      ]
+    }
+  },
+  "MLOps Engineer": {
+    "description": "Manages ML model lifecycle automation, monitoring, and production deployment.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "3-7",
+    "seniority_levels": [
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Python",
+      "Docker",
+      "Kubernetes",
+      "MLflow",
+      "Kubeflow",
+      "Airflow",
+      "Terraform",
+      "CI/CD",
+      "AWS SageMaker",
+      "GCP Vertex AI",
+      "Azure ML",
+      "Prometheus",
+      "Grafana",
+      "Model monitoring",
+      "Feature store"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Collaboration",
+      "Problem Solving",
+      "Ownership",
+      "Adaptability"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Machine Learning – Specialty",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+        "free": false
+      },
+      {
+        "name": "Google Cloud Professional Machine Learning Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Design ML model versioning and rollback",
+      "Explain drift detection and retraining pipelines",
+      "Discuss feature store architectures"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "Bash"
+      ],
+      "Science": [
+        "ML lifecycle",
+        "Monitoring",
+        "A/B testing"
+      ],
+      "Systems Analysis": [
+        "Automation",
+        "Reliability",
+        "Deployment"
+      ],
+      "Technology Design": [
+        "Pipelines",
+        "Containers",
+        "Cloud ML services"
+      ]
+    }
+  },
+  "Data Analyst": {
+    "description": "Transforms raw data into actionable insights through analysis and visualization.",
+    "soc_equivalent": "Data Scientists",
+    "experience_years": "0-3",
+    "seniority_levels": [
+      "Junior",
+      "Mid"
+    ],
+    "technical_skills": [
+      "SQL",
+      "Excel",
+      "Python",
+      "Tableau",
+      "Power BI",
+      "Looker",
+      "A/B testing",
+      "Data visualization",
+      "Statistics",
+      "Pandas",
+      "Google Analytics",
+      "Data cleaning"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Problem Solving",
+      "Attention to Detail",
+      "Business Acumen",
+      "Storytelling"
+    ],
+    "certifications": [
+      {
+        "name": "Google Data Analytics Professional Certificate",
+        "provider": "Google",
+        "url": "https://www.coursera.org/professional-certificates/google-data-analytics",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Power BI Data Analyst Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/data-analyst-associate/",
+        "free": false
+      },
+      {
+        "name": "Tableau Desktop Specialist",
+        "provider": "Tableau",
+        "url": "https://www.tableau.com/learn/certification/desktop-specialist",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Master SQL queries and dashboard design",
+      "Explain business impact of insights",
+      "Handle messy data cleaning scenarios"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "SQL",
+        "Python"
+      ],
+      "Science": [
+        "Statistics",
+        "A/B testing",
+        "Data quality"
+      ],
+      "Systems Analysis": [
+        "Reporting",
+        "Metrics",
+        "Requirements"
+      ],
+      "Technology Design": [
+        "Dashboards",
+        "Data models",
+        "Visualization"
+      ]
+    }
+  },
+  "Software Engineer": {
+    "description": "Designs, codes, tests, and maintains software applications and systems.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "0-6",
+    "seniority_levels": [
+      "Junior",
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "Java",
+      "C#",
+      "SQL",
+      "Git",
+      "REST APIs",
+      "Data structures",
+      "Algorithms",
+      "React",
+      "Node.js",
+      "Docker",
+      "Testing",
+      "CI/CD"
+    ],
+    "soft_skills": [
+      "Problem Solving",
+      "Communication",
+      "Collaboration",
+      "Adaptability",
+      "Ownership"
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Developer – Associate",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-developer-associate/",
+        "free": false
+      },
+      {
+        "name": "Microsoft Certified: Azure Developer Associate",
+        "provider": "Microsoft",
+        "url": "https://learn.microsoft.com/credentials/certifications/azure-developer/",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Prepare LeetCode-style algorithm problems",
+      "Design scalable systems",
+      "Discuss testing strategies and CI/CD"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "JavaScript",
+        "Python",
+        "Java"
+      ],
+      "Science": [
+        "Algorithms",
+        "Testing",
+        "Debugging"
+      ],
+      "Systems Analysis": [
+        "System design",
+        "Requirements",
+        "Scalability"
+      ],
+      "Technology Design": [
+        "APIs",
+        "Software architecture",
+        "Databases"
+      ]
+    }
+  },
+  "Site Reliability Engineer": {
+    "description": "Ensures production system reliability through automation and observability.",
+    "soc_equivalent": "Software Developers",
+    "experience_years": "3-7",
+    "seniority_levels": [
+      "Mid",
+      "Senior"
+    ],
+    "technical_skills": [
+      "Linux",
+      "Python",
+      "Go",
+      "Kubernetes",
+      "Docker",
+      "Terraform",
+      "Prometheus",
+      "Grafana",
+      "Observability",
+      "Incident response",
+      "Distributed systems",
+      "CI/CD",
+      "AWS",
+      "SLOs",
+      "SLIs"
+    ],
+    "soft_skills": [
+      "Communication",
+      "Problem Solving",
+      "Collaboration",
+      "Calm Under Pressure",
+      "Ownership"
+    ],
+    "certifications": [
+      {
+        "name": "Google Professional Cloud DevOps Engineer",
+        "provider": "Google Cloud",
+        "url": "https://cloud.google.com/learn/certification/cloud-devops-engineer",
+        "free": false
+      },
+      {
+        "name": "AWS Certified DevOps Engineer – Professional",
+        "provider": "Amazon Web Services",
+        "url": "https://aws.amazon.com/certification/certified-devops-engineer-professional/",
+        "free": false
+      }
+    ],
+    "interview_tips": [
+      "Explain SLO/SLI/error budgets",
+      "Walk through outage postmortems",
+      "Design monitoring and alerting systems"
+    ],
+    "onet_skill_mapping": {
+      "Programming": [
+        "Python",
+        "Go",
+        "Bash"
+      ],
+      "Science": [
+        "Reliability analysis",
+        "Performance engineering",
+        "Monitoring"
+      ],
+      "Systems Analysis": [
+        "Incident management",
+        "Capacity planning",
+        "Resilience"
+      ],
+      "Technology Design": [
+        "Observability",
+        "Automation",
+        "Infrastructure"
+      ]
+    }
+  }
+}

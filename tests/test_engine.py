@@ -4,7 +4,11 @@
 # Each section prints PASS/FAIL + details on failure.
 # ──────────────────────────────────────────────────────────────────────────
 
-from engine import (
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from core.engine import (
     get_role_overview,
     skill_gap_analysis,
     compare_roles,
@@ -82,13 +86,23 @@ check("2a: casing preserved (not lowercase)",  any(s[0].isupper() for s in ga["m
 check("2a: Programming matched",               "Programming" in ga["matched_skills"])
 
 # 2b — all skills matched
+# Full v2 skill set for this role (42 skills: essential/knowledge/technical_tool/
+# transferable) — v2 adds concrete tool rows (Python, SQL, Tableau...) on top of
+# the old dataset's 21 generic O*NET categories, so the list must cover both.
 all_skills_result = skill_gap_analysis(
     ["Reading Comprehension", "Speaking", "Active Learning", "Writing",
      "Judgment and Decision Making", "Mathematics", "Complex Problem Solving",
      "Systems Evaluation", "Systems Analysis", "Monitoring", "Critical Thinking",
      "Active Listening", "Programming", "Coordination", "Instructing",
      "Negotiation", "Persuasion", "Service Orientation", "Social Perceptiveness",
-     "Time Management", "Learning Strategies"],
+     "Time Management", "Learning Strategies",
+     "Computers and Electronics", "Education and Training", "Communications and Media",
+     "Economics and Accounting", "Customer and Personal Service",
+     "Administration and Management", "English Language",
+     "Structured query language SQL", "Microsoft Power BI", "Tableau",
+     "Microsoft PowerPoint", "Python", "Microsoft Excel", "Microsoft Azure software",
+     "Microsoft Office software", "Salesforce software",
+     "Amazon Web Services AWS software", "SAP software", "SAS", "Snowflake", "R"],
     "Business Intelligence Analysts"
 )
 check("2b: 100% match when all skills provided",
