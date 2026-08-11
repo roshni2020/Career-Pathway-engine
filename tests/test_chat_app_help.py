@@ -1,4 +1,4 @@
-from ragx.rag_explainer import app_help_reply, career_fallback_reply
+from ragx.rag_explainer import app_help_reply, career_fallback_reply, immediate_career_reply
 
 
 def test_app_help_explains_the_efficient_flow_without_an_llm():
@@ -20,3 +20,12 @@ def test_slow_llm_fallback_uses_deterministic_gap_data():
     }})
     assert "42.5% skill coverage" in reply
     assert "PyTorch, Evaluation, AWS" in reply
+
+
+def test_common_next_skill_question_skips_slow_retrieval():
+    context = {"gap": {
+        "target_role": "AI Engineer",
+        "match_score": 42.5,
+        "missing_skills": ["PyTorch"],
+    }}
+    assert "PyTorch" in immediate_career_reply("What should I learn next?", context)

@@ -259,6 +259,17 @@ def career_fallback_reply(profile_context):
     )
 
 
+def immediate_career_reply(message, profile_context):
+    """Use exact gap data for common next-skill questions; no retrieval latency needed."""
+    normalized = message.lower()
+    if (profile_context or {}).get("gap") and any(phrase in normalized for phrase in (
+        "learn next", "what should i learn", "next skill", "skills do i need",
+        "what am i missing", "missing skills",
+    )):
+        return career_fallback_reply(profile_context)
+    return None
+
+
 def chat_reply(message, history=None, user_name=None, api_key=None, profile_context=None, evidence=None):
     """
     RAG #4 — Conversational reply for the ChatBot widget.

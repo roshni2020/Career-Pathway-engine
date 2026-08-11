@@ -35,7 +35,7 @@ from core.custom_roles_engine import (
     list_custom_roles, custom_roadmap, custom_skill_roi
 )
 from ragx.rag_explainer import (
-    app_help_reply, career_fallback_reply, explain_skill_gap,
+    app_help_reply, career_fallback_reply, immediate_career_reply, explain_skill_gap,
     explain_roadmap, explain_courses, chat_reply,
 )
 from ragx.retriever import CareerRetriever, public_sources
@@ -590,6 +590,12 @@ def chat(request: ChatRequest, db: Session = Depends(get_db),
                         "matched_skills": gap["matched_skills"][:8],
                         "missing_skills": [s["Skill"] for s in gap["recommended_next_skills"][:5]],
                     }
+
+    immediate_reply = immediate_career_reply(request.message, profile_context)
+    if immediate_reply:
+        history.append({"role": "user", "text": request.message})
+        history.append({"role": "bot", "text": immediate_reply})
+        return {"response": immediate_reply, "sources": [], "degraded": False}
 
     try:
         ant_key = _get_api_key()
