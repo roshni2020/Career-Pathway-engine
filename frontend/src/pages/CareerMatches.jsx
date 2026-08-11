@@ -48,7 +48,7 @@ export default function CareerMatches() {
         <Card>
           <CardContent className="p-10 text-center">
             <p className="mb-4 text-sm text-muted-foreground">No saved skill profile yet — upload a resume or run a skill-gap analysis first.</p>
-            <Button onClick={() => navigate('/')}>Get started</Button>
+            <Button onClick={() => navigate('/analyze')}>Start New Analysis</Button>
           </CardContent>
         </Card>
       ) : (

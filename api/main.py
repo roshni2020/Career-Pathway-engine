@@ -76,6 +76,7 @@ app.add_middleware(
     allow_origins     = [
         "http://localhost:3000", "http://localhost:5173",
         "https://frontend-red-ten-42.vercel.app",
+        "https://evidpath.vercel.app",
         "https://34-235-143-6.sslip.io",
         "https://evidpath.com", "https://www.evidpath.com",
     ],

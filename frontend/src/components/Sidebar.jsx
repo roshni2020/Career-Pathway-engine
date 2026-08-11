@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard, User, Gauge, Route as RouteIcon, GraduationCap,
+  LayoutDashboard, User, Target, Gauge, Route as RouteIcon, GraduationCap,
   Compass, ListChecks, Bookmark, Briefcase,
   Sun, Moon, LogIn, LogOut, Info, Menu,
 } from 'lucide-react';
@@ -12,6 +12,7 @@ import { cn } from '../lib/utils';
 const NAV_ITEMS = [
   { label: 'Overview',        icon: LayoutDashboard, to: '/dashboard' },
   { label: 'New Analysis',    icon: Gauge,            to: '/analyze' },
+  { label: 'Career Matches',  icon: Target,           to: '/career-matches' },
   { label: 'Roadmap',         icon: RouteIcon,        to: '/roadmap' },
   { label: 'Courses',         icon: GraduationCap,    to: '/courses' },
   { label: 'My Profile',      icon: User,             to: '/profile' },

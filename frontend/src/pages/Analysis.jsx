@@ -58,7 +58,8 @@ export default function Analysis() {
 
   useEffect(() => {
     if (!state?.skills || !state?.role) { navigate('/'); return; }
-    getSkillGap({ skills: state.skills, target_role: state.role, explain: true })
+    // The score is deterministic; do not block it on an optional LLM explanation.
+    getSkillGap({ skills: state.skills, target_role: state.role, explain: false })
       .then(r => {
         setData(r.data);
         // Persist to history when logged in — best-effort, doesn't block the UI

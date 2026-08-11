@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import ReactFlow, { Background, Controls, MiniMap, useNodesState, useEdgesState } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Route as RouteIcon, Sparkles, GraduationCap } from 'lucide-react';
-import { getRoadmap } from '../api';
+import { getProfile, getRoadmap } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -37,7 +37,7 @@ const nodeTypes = { careerNode: CareerNode };
 export default function Roadmap() {
   const { state: routeState } = useLocation();
   const navigate   = useNavigate();
-  const [state]    = useState(() => (routeState?.skills && routeState?.role) ? routeState : getLastQuery());
+  const [state, setState] = useState(() => (routeState?.skills && routeState?.role) ? routeState : getLastQuery());
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState('');
@@ -45,8 +45,23 @@ export default function Roadmap() {
   const [edges,   setEdges,   onEdgesChange] = useEdgesState([]);
 
   useEffect(() => {
-    if (!state?.skills || !state?.role) { navigate('/'); return; }
+    if (!state?.skills?.length || !state?.role) {
+      const userId = localStorage.getItem('user_id');
+      if (!userId) { navigate('/login'); return; }
+      getProfile(userId)
+        .then(({ data: profile }) => {
+          if (profile.skills?.length && profile.target_role) {
+            setState({ skills: profile.skills, role: profile.target_role });
+          } else {
+            setError('Run a New Analysis first so your roadmap has skills and a target role.');
+            setLoading(false);
+          }
+        })
+        .catch(() => { setError('Could not load your saved profile.'); setLoading(false); });
+      return;
+    }
 
+    setLoading(true);
     getRoadmap({ skills: state.skills, target_role: state.role, n_steps: 3, explain: false })
       .then(r => {
         setData(r.data);
@@ -66,7 +81,12 @@ export default function Roadmap() {
   }, [navigate, setEdges, setNodes, state]);
 
   if (loading) return <div className="spinner" style={{ marginTop: 80 }} />;
-  if (error)   return <p className="p-10 text-danger">{error}</p>;
+  if (error) return (
+    <div className="mx-auto max-w-lg p-10 text-center">
+      <p className="mb-4 text-danger">{error}</p>
+      <Button onClick={() => navigate('/analyze')}>Start New Analysis</Button>
+    </div>
+  );
   if (!data)   return null;
 
   return (

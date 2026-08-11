@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, Sparkles, Eye } from 'lucide-react';
-import { getCourses } from '../api';
+import { getCourses, getProfile } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -32,14 +32,29 @@ function CourseCard({ course }) {
 export default function Courses() {
   const { state: routeState } = useLocation();
   const navigate   = useNavigate();
-  const [state]    = useState(() => routeState?.skills?.length ? routeState : getLastQuery());
+  const [state, setState] = useState(() => routeState?.skills?.length ? routeState : getLastQuery());
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState('');
 
   useEffect(() => {
-    if (!state?.skills?.length) { navigate('/'); return; }
+    if (!state?.skills?.length) {
+      const userId = localStorage.getItem('user_id');
+      if (!userId) { navigate('/login'); return; }
+      getProfile(userId)
+        .then(({ data: profile }) => {
+          if (profile.skills?.length) {
+            setState({ skills: profile.skills, role: profile.target_role });
+          } else {
+            setError('Run a New Analysis first so courses can use your missing skills.');
+            setLoading(false);
+          }
+        })
+        .catch(() => { setError('Could not load your saved profile.'); setLoading(false); });
+      return;
+    }
 
+    setLoading(true);
     getCourses({ skills: state.skills.slice(0, 6), target_role: state.role, explain: true, max_per_skill: 2 })
       .then(r => setData(r.data))
       .catch(e => setError(e.response?.data?.detail || 'Could not fetch courses'))
@@ -52,7 +67,12 @@ export default function Courses() {
       <p className="mt-4 text-sm text-muted-foreground">Fetching courses from YouTube...</p>
     </div>
   );
-  if (error) return <p className="p-10 text-danger">{error}</p>;
+  if (error) return (
+    <div className="mx-auto max-w-lg p-10 text-center">
+      <p className="mb-4 text-danger">{error}</p>
+      <Button onClick={() => navigate('/analyze')}>Start New Analysis</Button>
+    </div>
+  );
   if (!data) return null;
 
   const skills = Object.keys(data.courses_by_skill);
