@@ -1,5 +1,5 @@
 from core.custom_roles_engine import custom_skill_gap
-from parser.resume_parser import _clean_skills
+from parser.resume_parser import _clean_skills, _education_level
 
 
 def test_resume_recovery_and_custom_role_aliases():
@@ -12,3 +12,8 @@ def test_resume_recovery_and_custom_role_aliases():
     assert {
         "Python", "OpenAI API", "FastAPI", "RAG", "Git", "CI/CD pipelines"
     } <= set(gap["matched_skills"])
+
+
+def test_highest_education_level_is_derived_from_parsed_degrees():
+    assert _education_level(["BSc Computing", "MSc Artificial Intelligence"]) == "Master's"
+    assert _education_level(["BTech Computer Science"]) == "Undergraduate"

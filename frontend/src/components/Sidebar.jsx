@@ -2,26 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard, User, Target, Gauge, Route as RouteIcon,
-  Compass, Scale, GraduationCap, ListChecks, Bookmark, Briefcase,
+  LayoutDashboard, User, Gauge, Route as RouteIcon, GraduationCap,
+  Compass, ListChecks, Bookmark, Briefcase,
   Sun, Moon, LogIn, LogOut, Info, Menu,
 } from 'lucide-react';
 import { useTheme } from '../lib/useTheme';
 import { cn } from '../lib/utils';
 
-// Every item now routes to its own dedicated page.
 const NAV_ITEMS = [
   { label: 'Overview',        icon: LayoutDashboard, to: '/dashboard' },
-  { label: 'My Profile',      icon: User,             to: '/profile' },
-  { label: 'Career Matches',  icon: Target,           to: '/career-matches' },
   { label: 'New Analysis',    icon: Gauge,            to: '/analyze' },
   { label: 'Roadmap',         icon: RouteIcon,        to: '/roadmap' },
+  { label: 'Courses',         icon: GraduationCap,    to: '/courses' },
+  { label: 'My Profile',      icon: User,             to: '/profile' },
+  { label: 'Saved Analyses',  icon: Bookmark,         to: '/saved-analyses' },
+  { label: 'Progress',        icon: ListChecks,       to: '/progress' },
   { label: 'Explore Roles',   icon: Compass,          to: '/job-market' },
   { label: 'Job Postings',    icon: Briefcase,        to: '/job-postings' },
-  { label: 'Compare Roles',   icon: Scale,            to: '/compare' },
-  { label: 'Courses',         icon: GraduationCap,    to: '/courses' },
-  { label: 'Progress',        icon: ListChecks,       to: '/progress' },
-  { label: 'Saved Analyses',  icon: Bookmark,         to: '/saved-analyses' },
   { label: 'About',           icon: Info,             to: '/about' },
 ];
 

@@ -43,14 +43,14 @@ def call_claude(prompt, api_key, max_tokens=600):
     )
 
 
-def call_claude_messages(messages, api_key, system=None, max_tokens=400):
+def call_claude_messages(messages, api_key, system=None, max_tokens=400, timeout=30):
     """Multi-turn call to the active LLM provider (Claude or OpenAI) with an optional system prompt."""
     if get_provider() == "openai":
-        return _call_openai(messages, api_key, system=system, max_tokens=max_tokens)
-    return _call_anthropic(messages, api_key, system=system, max_tokens=max_tokens)
+        return _call_openai(messages, api_key, system=system, max_tokens=max_tokens, timeout=timeout)
+    return _call_anthropic(messages, api_key, system=system, max_tokens=max_tokens, timeout=timeout)
 
 
-def _call_anthropic(messages, api_key, system=None, max_tokens=400):
+def _call_anthropic(messages, api_key, system=None, max_tokens=400, timeout=30):
     headers = {
         "Content-Type":      "application/json",
         "x-api-key":         api_key,
@@ -64,7 +64,7 @@ def _call_anthropic(messages, api_key, system=None, max_tokens=400):
     if system:
         body["system"] = system
 
-    response = requests.post(ANTHROPIC_API_URL, headers=headers, json=body, timeout=30)
+    response = requests.post(ANTHROPIC_API_URL, headers=headers, json=body, timeout=timeout)
 
     if response.status_code == 401:
         raise PermissionError("Invalid Anthropic API key. Check your key at https://console.anthropic.com")
@@ -75,7 +75,7 @@ def _call_anthropic(messages, api_key, system=None, max_tokens=400):
     return response.json()["content"][0]["text"].strip()
 
 
-def _call_openai(messages, api_key, system=None, max_tokens=400):
+def _call_openai(messages, api_key, system=None, max_tokens=400, timeout=30):
     headers = {
         "Content-Type":  "application/json",
         "Authorization": f"Bearer {api_key}",
@@ -87,7 +87,7 @@ def _call_openai(messages, api_key, system=None, max_tokens=400):
         "messages":   full_messages,
     }
 
-    response = requests.post(OPENAI_API_URL, headers=headers, json=body, timeout=30)
+    response = requests.post(OPENAI_API_URL, headers=headers, json=body, timeout=timeout)
 
     if response.status_code == 401:
         raise PermissionError("Invalid OpenAI API key. Check your key at https://platform.openai.com/api-keys")

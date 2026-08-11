@@ -37,6 +37,14 @@ EXPLICIT_SKILLS = {
     "CI/CD pipelines": r"(?<![A-Za-z0-9])CI\s*[/\-]\s*CD(?![A-Za-z0-9])",
     "FastAPI": r"(?<![A-Za-z0-9])Fast\s*API(?![A-Za-z0-9])",
     "OpenAI API": r"(?<![A-Za-z0-9])OpenAI\s+APIs?(?![A-Za-z0-9])",
+    "Python": r"(?<![A-Za-z0-9])Python(?![A-Za-z0-9])",
+    "SQL": r"(?<![A-Za-z0-9])SQL(?![A-Za-z0-9])",
+    "PostgreSQL": r"(?<![A-Za-z0-9])PostgreSQL|Postgres(?![A-Za-z0-9])",
+    "Docker": r"(?<![A-Za-z0-9])Docker(?![A-Za-z0-9])",
+    "AWS": r"(?<![A-Za-z0-9])AWS(?![A-Za-z0-9])",
+    "Pytest": r"(?<![A-Za-z0-9])Pytest(?![A-Za-z0-9])",
+    "React": r"(?<![A-Za-z0-9])React(?:\.js|JS)?(?![A-Za-z0-9])",
+    "Embeddings": r"(?<![A-Za-z0-9])Embeddings?(?![A-Za-z0-9])",
 }
 
 
@@ -125,6 +133,18 @@ def _clean_skills(skills, raw_text):
             seen.add(clean.lower())
             result.append(clean)
     return result
+
+
+def _education_level(education):
+    """Return the highest explicitly parsed education level."""
+    text = " ".join(map(str, education)).lower()
+    if re.search(r"\b(phd|ph\.d|doctorate|doctoral)\b", text):
+        return "Doctorate"
+    if re.search(r"\b(master|masters|msc|m\.sc|mba|mtech|m\.tech|ms|ma|meng)\b", text):
+        return "Master's"
+    if re.search(r"\b(bachelor|bachelors|bsc|b\.sc|undergraduate|btech|b\.tech|bs|ba|beng)\b", text):
+        return "Undergraduate"
+    return "Not identified"
 
 
 # ── Public API ─────────────────────────────────────────────────────────────
@@ -230,6 +250,7 @@ IMPORTANT:
     }
 
     result["skills"] = _clean_skills(result["skills"], full_text)
+    result["education_level"] = _education_level(result["education"])
 
     return result
 
@@ -284,6 +305,7 @@ Return ONLY JSON, no other text. Do not infer skills that are not explicitly pre
     }
 
     result["skills"] = _clean_skills(result["skills"], full_text)
+    result["education_level"] = _education_level(result["education"])
 
     return result
 
@@ -322,6 +344,14 @@ Rules:
             "evidence": support[:180],
             "project": str(item.get("project", "")).strip()[:100],
         })
+    recovered_skills = _clean_skills([item["skill"] for item in evidence], text)
+    for skill in recovered_skills:
+        if skill.lower() not in seen:
+            evidence.append({
+                "skill": skill,
+                "evidence": "Explicitly named in the project description.",
+                "project": "",
+            })
     return {"skills": [item["skill"] for item in evidence], "evidence": evidence}
 
 

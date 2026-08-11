@@ -55,6 +55,18 @@ export default function Profile() {
               <div className="flex flex-wrap gap-1.5">
                 {profile.skills.map(s => <Badge key={s} variant="muted">{s}</Badge>)}
               </div>
+              {(profile.education_level || profile.years_experience != null || profile.seniority_level) && (
+                <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-3">
+                  <div><p className="text-xs text-muted-foreground">Education level</p><p className="text-sm font-medium text-foreground">{profile.education_level || 'Not identified'}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Experience</p><p className="text-sm font-medium text-foreground">{profile.years_experience ?? 0} years</p></div>
+                  <div><p className="text-xs text-muted-foreground">Seniority</p><p className="text-sm font-medium text-foreground">{profile.seniority_level || 'Not identified'}</p></div>
+                </div>
+              )}
+              {profile.education?.length > 0 && (
+                <div className="mt-3 text-xs text-muted-foreground">
+                  {profile.education.map(item => <p key={item}>{item}</p>)}
+                </div>
+              )}
             </>
           ) : (
             <div>

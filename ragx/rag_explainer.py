@@ -219,6 +219,46 @@ Do not use bullet points. Maximum 100 words."""
     return _call_claude(prompt, key, max_tokens=200)
 
 
+def app_help_reply(message):
+    """Answer product-navigation questions without paying for or waiting on an LLM."""
+    normalized = message.lower()
+    if not any(phrase in normalized for phrase in (
+        "how to use", "use the app", "use evidpath", "use this app",
+        "efficiently", "what can this app do", "where do i start",
+    )):
+        return None
+    return (
+        "Start in New Analysis: choose a target role, type your skills or upload a PDF, "
+        "and optionally add Project Evidence Beta for a separate project score. "
+        "Review skill coverage first, then use Roadmap and Courses for next steps; "
+        "Progress tracks learning, Saved Analyses keeps past results, and Profile stores your latest résumé evidence.\n"
+        "Ask: Which feature should I use first for my target role?"
+    )
+
+
+def career_fallback_reply(profile_context):
+    """Give useful deterministic advice when the optional LLM is unavailable."""
+    gap = (profile_context or {}).get("gap")
+    if gap:
+        missing = gap.get("missing_skills", [])[:3]
+        priorities = ", ".join(missing) if missing else "the next skills in your analysis"
+        return (
+            f"Your saved profile has {gap['match_score']}% skill coverage for {gap['target_role']}. "
+            f"Prioritize {priorities}, then open Roadmap for the learning order and Courses for resources.\n"
+            "Ask: Why is the first missing skill important for this role?"
+        )
+    if (profile_context or {}).get("skills"):
+        return (
+            "I can see your saved skills, but no target role was detected in the question. "
+            "Run New Analysis for a specific role or use Explore Roles to find close matches.\n"
+            "Ask: Which roles match my saved skills?"
+        )
+    return (
+        "Add skills in New Analysis so I can ground suggestions in your profile instead of guessing.\n"
+        "Ask: How do I create my first analysis?"
+    )
+
+
 def chat_reply(message, history=None, user_name=None, api_key=None, profile_context=None, evidence=None):
     """
     RAG #4 — Conversational reply for the ChatBot widget.
@@ -252,10 +292,10 @@ def chat_reply(message, history=None, user_name=None, api_key=None, profile_cont
 
     system = (
         "You are Career AI, the assistant embedded in a career pathway platform. "
-        "The platform has these features: Skill Gap analysis (compare a user's skills "
-        "against a target role), Roadmap (stepping-stone roles to reach a target role), "
-        "Courses (YouTube course recommendations per skill), Compare (side-by-side role "
-        "comparison), and Discover (roles that already fit the user's current skills).\n\n"
+        "The platform has these features: New Analysis (typed skills or PDF résumé), "
+        "Skill Coverage (deterministic comparison against a target role), Project Evidence Beta "
+        "(a separate evidence score with an explicit 60/40 combined summary), Roadmap, Courses, "
+        "Progress, Saved Analyses, Profile, Explore Roles, and Job Postings.\n\n"
         "Formatting rules — this renders in a plain-text chat bubble, not markdown:\n"
         "- Never use **, *, #, or any markdown syntax. Plain text only.\n"
         "- Maximum 3 sentences. Be direct, skip preamble and filler.\n"
@@ -305,7 +345,7 @@ def chat_reply(message, history=None, user_name=None, api_key=None, profile_cont
             messages.append({"role": role, "content": text})
     messages.append({"role": "user", "content": message})
 
-    return _call_claude_messages(messages, key, system=system, max_tokens=120)
+    return _call_claude_messages(messages, key, system=system, max_tokens=120, timeout=15)
 
 
 # ── Run directly for testing ───────────────────────────────────────────────

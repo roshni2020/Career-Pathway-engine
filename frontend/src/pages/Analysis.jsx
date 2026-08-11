@@ -5,7 +5,7 @@ import {
   CheckCircle2, XCircle, TrendingUp, Sparkles, ExternalLink,
   MessageSquareQuote, ArrowRight, GraduationCap, ArrowLeft, LineChart,
 } from 'lucide-react';
-import { getSkillGap, getJobDemand, saveAnalysis, initChecklist } from '../api';
+import { analyzeProjects, getSkillGap, getJobDemand, saveAnalysis, initChecklist } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -52,6 +52,9 @@ export default function Analysis() {
   const [error,   setError]   = useState('');
   const [tab,     setTab]     = useState('gap');
   const [demand,  setDemand]  = useState(null);
+  const [projectData, setProjectData] = useState(null);
+  const [projectError, setProjectError] = useState('');
+  const [projectLoading, setProjectLoading] = useState(Boolean(state?.projects));
 
   useEffect(() => {
     if (!state?.skills || !state?.role) { navigate('/'); return; }
@@ -80,6 +83,18 @@ export default function Analysis() {
         : 'Analysis could not be completed.')))
       .finally(() => setLoading(false));
   }, [navigate, state]);
+
+  useEffect(() => {
+    if (!state?.projects) return;
+    analyzeProjects({
+      resume_skills: state.skills,
+      target_role: state.role,
+      project_descriptions: state.projects,
+    })
+      .then(response => setProjectData(response.data))
+      .catch(requestError => setProjectError(requestError.response?.data?.detail || 'Project evidence could not be analysed.'))
+      .finally(() => setProjectLoading(false));
+  }, [state]);
 
   useEffect(() => {
     if (!data) return;
@@ -298,6 +313,48 @@ export default function Analysis() {
             </CardContent>
           </Card>
         </motion.div>
+      )}
+
+      {state.projects && (
+        <Card className="mt-6 border-primary/30">
+          <CardContent className="p-5">
+            <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+              Project Evidence <Badge>BETA</Badge>
+            </p>
+            {projectLoading && <p className="text-sm text-muted-foreground">Analysing project evidence…</p>}
+            {projectError && <p className="text-sm text-danger">{projectError} Your skill coverage result is still valid.</p>}
+            {projectData && (
+              <>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {[
+                    ['Skill coverage', projectData.skill_gap_score],
+                    ['Project evidence', projectData.project_evidence_score],
+                    ['Combined summary', projectData.combined_score],
+                  ].map(([label, score], index) => (
+                    <div key={label} className={index === 2 ? 'rounded-md bg-primary/10 p-4' : 'rounded-md bg-muted p-4'}>
+                      <p className={index === 2 ? 'text-xs text-primary' : 'text-xs text-muted-foreground'}>{label}</p>
+                      <p className={index === 2 ? 'text-2xl font-semibold text-primary' : 'text-2xl font-semibold text-foreground'}>{score.toFixed(0)}%</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Formula: 60% skill coverage + 40% project evidence. This Beta score measures evidence across building, AI, data, quality, and delivery; it is not a professional project assessment.
+                </p>
+                {projectData.project_skills?.length > 0 && (
+                  <div className="mt-4">
+                    <p className="mb-2 text-xs font-medium text-foreground">Skills parsed from your project</p>
+                    <div className="flex flex-wrap gap-1.5">{projectData.project_skills.map(skill => <Badge key={skill} variant="muted">{skill}</Badge>)}</div>
+                  </div>
+                )}
+                {projectData.evidence?.length > 0 && (
+                  <div className="mt-4 space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
+                    {projectData.evidence.map(item => <p key={item.skill}><strong className="text-foreground">{item.skill}:</strong> {item.evidence}</p>)}
+                  </div>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {/* Action buttons */}

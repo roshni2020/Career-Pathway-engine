@@ -31,8 +31,17 @@ def test_resume_profile_keeps_filename_and_target_role():
     save_skill_profile_with_role(
         db, user.id, ["Python", "RAG"], "AI Engineer",
         source="resume_upload", resume_filename="resume.pdf",
+        metadata={
+            "education": ["MSc Computer Science - Example University (2025)"],
+            "education_level": "Master's",
+            "years_experience": 2,
+            "seniority_level": "Junior",
+        },
     )
     profile = get_latest_profile_with_role(db, user.id)
     assert profile["skills"] == ["Python", "RAG"]
     assert profile["target_role"] == "AI Engineer"
     assert profile["resume_filename"] == "resume.pdf"
+    assert profile["education_level"] == "Master's"
+    assert profile["years_experience"] == 2
+    assert profile["seniority_level"] == "Junior"

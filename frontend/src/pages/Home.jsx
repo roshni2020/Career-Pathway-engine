@@ -1,32 +1,33 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, CheckCircle2, Route, Compass, ArrowRight } from 'lucide-react';
-import { uploadResume, getRoles, getProfile, analyzeProjects } from '../api';
+import { CheckCircle2, FileText, ArrowRight } from 'lucide-react';
+import { getProfile, getRoles, uploadResume } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ErrorText } from '../components/ui/feedback';
 import { cn, saveLastQuery } from '../lib/utils';
 
-export default function Home() {
-  const navigate   = useNavigate();
-  const fileRef    = useRef();
-  const [skills,   setSkills]   = useState('');
-  const [role,     setRole]     = useState('');
-  const [roles,    setRoles]    = useState([]);
-  const [loading,  setLoading]  = useState(false);
-  const [dragOver, setDragOver] = useState(false);
-  const [parsed,   setParsed]   = useState(null);
-  const [error,    setError]    = useState('');
-  const [projects, setProjects] = useState('');
-  const [evidence, setEvidence] = useState([]);
-  const [projectSummary, setProjectSummary] = useState(null);
-  const [savedProfile, setSavedProfile] = useState(null);
+const splitSkills = value => value.split(',').map(skill => skill.trim()).filter(Boolean);
 
-  React.useEffect(() => {
-    getRoles().then(r => setRoles(r.data.roles)).catch(() => {});
+export default function Home() {
+  const navigate = useNavigate();
+  const fileRef = useRef();
+  const [skills, setSkills] = useState('');
+  const [role, setRole] = useState('');
+  const [roles, setRoles] = useState([]);
+  const [projects, setProjects] = useState('');
+  const [savedProfile, setSavedProfile] = useState(null);
+  const [parsed, setParsed] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    getRoles().then(response => setRoles(response.data.roles)).catch(() => {});
     const userId = localStorage.getItem('user_id');
-    if (userId) getProfile(userId).then(({ data }) => {
+    if (!userId) return;
+    getProfile(userId).then(({ data }) => {
       if (!data.skills?.length) return;
       setSavedProfile(data);
       setSkills(data.skills.join(', '));
@@ -34,162 +35,115 @@ export default function Home() {
     }).catch(() => {});
   }, []);
 
-  const handleAnalyse = () => {
-    if (!skills.trim() || !role.trim()) {
-      setError('Please enter your skills and select a target role.');
-      return;
-    }
-    const skillList = skills.split(',').map(s => s.trim()).filter(Boolean);
-    saveLastQuery(skillList, role);
-    navigate('/analysis', { state: { skills: skillList, role } });
-  };
-
-  const handleFile = async (file) => {
-    if (!file || !file.name.endsWith('.pdf')) {
+  const handleFile = async file => {
+    if (!file?.name.toLowerCase().endsWith('.pdf')) {
       setError('Please upload a PDF file.');
       return;
     }
     setLoading(true);
     setError('');
     try {
-      const res = await uploadResume(file, role);
-      setParsed(res.data);
-      setSavedProfile({ skills: res.data.skills, source: 'resume_upload', resume_filename: file.name });
-      setSkills(res.data.skills.join(', '));
-    } catch (e) {
-      setError(e.response?.data?.detail || (e.request
-        ? 'Could not reach the EvidPath API. Please try again.'
-        : 'Could not parse resume.'));
+      const response = await uploadResume(file, role);
+      setParsed(response.data);
+      setSavedProfile({
+        skills: response.data.skills,
+        source: 'resume_upload',
+        resume_filename: file.name,
+        target_role: role,
+      });
+      setSkills(response.data.skills.join(', '));
+    } catch (requestError) {
+      setError(requestError.response?.data?.detail || 'Could not parse this résumé.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  const handleProjects = async () => {
-    if (!projects.trim() || !role.trim()) {
-      setError('Enter project details and select a target role first.'); return;
+  const handleAnalyse = () => {
+    const skillList = splitSkills(skills);
+    if (!skillList.length || !role.trim()) {
+      setError('Enter at least one skill and select a target role.');
+      return;
     }
-    setLoading(true); setError('');
-    try {
-      const resumeSkills = skills.split(',').map(s => s.trim()).filter(Boolean);
-      const res = await analyzeProjects({
-        resume_skills: resumeSkills, target_role: role, project_descriptions: projects,
-      });
-      setEvidence(res.data.evidence);
-      setProjectSummary(res.data);
-    } catch (e) {
-      setError(e.response?.data?.detail || 'Project analysis failed. Log in and try again.');
-    }
-    setLoading(false);
+    saveLastQuery(skillList, role);
+    navigate('/analysis', {
+      state: { skills: skillList, role: role.trim(), projects: projects.trim() },
+    });
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="mx-auto max-w-3xl px-8 py-16"
-    >
-      {/* Hero */}
-      <div className="mb-10 text-center">
-        <h1 className="mb-4 font-['DM_Serif_Display'] text-5xl leading-tight text-foreground">
-          Know Your <span className="text-primary">Career Gap</span>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl px-6 py-10">
+      <div className="mb-8">
+        <h1 className="mb-2 font-['DM_Serif_Display'] text-4xl text-foreground">
+          New <span className="text-primary">career analysis</span>
         </h1>
-        <p className="mx-auto max-w-lg text-base text-muted-foreground">
-          Upload your CV or type your skills. Get a personalised skill gap analysis,
-          career roadmap, and free course recommendations — powered by real occupational data.
+        <p className="max-w-xl text-sm text-muted-foreground">
+          Type your skills or load them from a PDF. Add project details for a separate evidence score.
         </p>
       </div>
 
-      {savedProfile?.skills?.length > 0 && !parsed && (
+      {savedProfile?.skills?.length > 0 && (
         <Card className="mb-4 border-success/30 bg-success/5">
-          <CardContent className="p-5">
-            <p className="text-sm font-medium text-success">Saved profile loaded</p>
+          <CardContent className="p-4">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-success">
+              <CheckCircle2 size={15} /> Saved skills loaded
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {savedProfile.resume_filename || 'Your saved skills'} · {savedProfile.skills.length} skills
+              {savedProfile.resume_filename || 'Manually entered profile'} · {savedProfile.skills.length} skills
               {savedProfile.target_role && ` · ${savedProfile.target_role}`}
             </p>
           </CardContent>
         </Card>
       )}
 
-      {/* Upload zone */}
-      <Card
-        onClick={() => fileRef.current.click()}
-        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={e => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files[0]); }}
-        className={cn(
-          'mb-4 cursor-pointer border-2 border-dashed text-center transition-colors',
-          dragOver ? 'border-primary bg-primary/5' : 'border-border'
-        )}
-      >
-        <CardContent className="p-8">
-          <input type="file" accept=".pdf" ref={fileRef} className="hidden" onChange={e => handleFile(e.target.files[0])} />
-          {loading ? (
-            <div className="spinner" />
-          ) : (
-            <>
-              <FileText className="mx-auto mb-2 text-muted-foreground" size={28} />
-              <p className="text-sm text-muted-foreground">
-                Drop your CV here or <span className="font-medium text-primary">click to upload</span>
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">PDF only</p>
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Parsed result */}
-      {parsed && (
-        <Card className="mb-4 border-success/30 bg-success/5">
-          <CardContent className="p-5">
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-success">
-              <CheckCircle2 size={15} /> Resume parsed — {parsed.skills.length} skills extracted, {parsed.mapped_skills.length} mapped to O*NET
-            </p>
-            <p className="text-xs text-muted-foreground">{parsed.summary}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Seniority: {parsed.seniority_level} · {parsed.years_experience} years experience</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Manual input */}
       <Card className="mb-4">
-        <CardContent className="space-y-4 p-5">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">YOUR SKILLS (comma separated)</label>
-            <textarea
-              rows={3}
-              placeholder="e.g. Python, SQL, Critical Thinking, Data Analysis, Machine Learning"
-              value={skills}
-              onChange={e => setSkills(e.target.value)}
-              className="resize-y"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">PROJECT EVIDENCE (optional)</label>
-            <textarea rows={5} value={projects} onChange={e => setProjects(e.target.value)}
-              placeholder="Describe what you built, the tools you used, and how you tested or deployed it." />
-            <Button variant="secondary" onClick={handleProjects} disabled={loading} className="mt-2">
-              Analyse project evidence
-            </Button>
-            {evidence.length > 0 && (
-              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                {evidence.map(item => <p key={item.skill}><strong>{item.skill}:</strong> {item.evidence}</p>)}
-              </div>
-            )}
-            {projectSummary && (
-              <p className="mt-3 text-sm font-medium text-primary">
-                Combined summary: {projectSummary.combined_score}% ({projectSummary.skill_gap_score}% skill coverage × 60% + {projectSummary.project_evidence_score}% project evidence × 40%)
-              </p>
-            )}
-          </div>
+        <CardContent className="space-y-5 p-5">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground">TARGET ROLE</label>
-            <input
-              list="roles-list"
-              placeholder="e.g. Software Developers, Data Scientists..."
-              value={role}
-              onChange={e => setRole(e.target.value)}
+            <input list="roles-list" placeholder="e.g. AI Engineer, Data Scientist" value={role} onChange={event => setRole(event.target.value)} />
+            <datalist id="roles-list">{roles.map(item => <option key={item} value={item} />)}</datalist>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">YOUR SKILLS</label>
+            <textarea
+              rows={3}
+              placeholder="Python, SQL, Git, FastAPI, Docker"
+              value={skills}
+              onChange={event => setSkills(event.target.value)}
+              className="resize-y"
             />
-            <datalist id="roles-list">{roles.map(r => <option key={r} value={r} />)}</datalist>
+            <p className="mt-1 text-xs text-muted-foreground">Comma-separated. Typed skills work without uploading a résumé.</p>
+          </div>
+
+          <div
+            onClick={() => fileRef.current.click()}
+            onDragOver={event => { event.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={event => { event.preventDefault(); setDragOver(false); handleFile(event.dataTransfer.files[0]); }}
+            className={cn('cursor-pointer rounded-md border border-dashed p-4 transition-colors', dragOver ? 'border-primary bg-primary/5' : 'border-border')}
+          >
+            <input type="file" accept=".pdf" ref={fileRef} className="hidden" onChange={event => handleFile(event.target.files[0])} />
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <FileText size={17} />
+              {loading ? 'Reading résumé…' : 'Optional: replace the typed skills by uploading a PDF'}
+            </p>
+            {parsed && <p className="mt-1 text-xs text-success">{parsed.skills.length} skills extracted from the PDF.</p>}
+          </div>
+
+          <div>
+            <label className="mb-1.5 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              PROJECT EVIDENCE (OPTIONAL) <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] text-primary">BETA</span>
+            </label>
+            <textarea
+              rows={4}
+              value={projects}
+              onChange={event => setProjects(event.target.value)}
+              placeholder="What did you build? Which tools did you use? How did you test or deploy it?"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              If provided, results show skill coverage, project evidence, and the explicit 60/40 combined summary.
+            </p>
           </div>
         </CardContent>
       </Card>
@@ -197,35 +151,12 @@ export default function Home() {
       {error && <div className="mb-4"><ErrorText>{error}</ErrorText></div>}
 
       <p className="mb-4 text-xs text-muted-foreground">
-        This score is learning guidance based on parsed or entered evidence. It is not a hiring prediction and does not verify proficiency, experience level, or suitability for a specific job.
+        Scores are learning guidance based on the evidence you provide. They are not hiring predictions and do not verify proficiency.
       </p>
 
-      {/* Action buttons */}
-      <div className="flex flex-wrap gap-3">
-        <Button onClick={handleAnalyse} className="flex-1">
-          Analyse Skill Gap <ArrowRight size={15} />
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            const skillList = skills.split(',').map(s => s.trim()).filter(Boolean);
-            saveLastQuery(skillList, role);
-            navigate('/roadmap', { state: { skills: skillList, role } });
-          }}
-        >
-          <Route size={15} /> Build Roadmap
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            const skillList = skills.split(',').map(s => s.trim()).filter(Boolean);
-            saveLastQuery(skillList, role);
-            navigate('/discover', { state: { skills: skillList } });
-          }}
-        >
-          <Compass size={15} /> Discover Roles
-        </Button>
-      </div>
+      <Button onClick={handleAnalyse} disabled={loading} className="w-full">
+        {projects.trim() ? 'Analyse skills + project evidence' : 'Analyse skill coverage'} <ArrowRight size={15} />
+      </Button>
     </motion.div>
   );
 }

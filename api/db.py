@@ -9,6 +9,7 @@ import json
 import hashlib
 import secrets
 import warnings
+from urllib.parse import quote, unquote
 from datetime import datetime, timedelta
 
 from sqlalchemy import (
@@ -243,10 +244,11 @@ def get_user_analyses(db, user_id: int, limit: int = 20):
 
 def save_skill_profile_with_role(db, user_id: int, skills: list,
                                   target_role: str = None, source: str = "manual",
-                                  resume_filename: str = None):
+                                  resume_filename: str = None, metadata: dict = None):
     """Save compact profile metadata in the existing source field."""
     safe_filename = (resume_filename or "").replace("|", "_")
-    combined_source = "|".join([source, target_role or "", safe_filename]).rstrip("|")
+    encoded_metadata = quote(json.dumps(metadata or {}, separators=(",", ":")))
+    combined_source = "|".join([source, target_role or "", safe_filename, encoded_metadata]).rstrip("|")
     profile = SkillProfile(
         user_id=user_id,
         skills_json=json.dumps(skills),
@@ -264,19 +266,31 @@ def get_latest_profile_with_role(db, user_id: int):
         .first()
     )
     if not profile:
-        return {"skills": [], "source": None, "target_role": None, "resume_filename": None}
+        return {
+            "skills": [], "source": None, "target_role": None,
+            "resume_filename": None, "education": [], "education_level": None,
+            "years_experience": None, "seniority_level": None,
+        }
 
     skills       = json.loads(profile.skills_json)
-    source_parts = profile.source.split("|", 2) if profile.source else ["manual"]
+    source_parts = profile.source.split("|", 3) if profile.source else ["manual"]
     source       = source_parts[0]
     target_role  = source_parts[1] if len(source_parts) > 1 and source_parts[1] else None
     resume_filename = source_parts[2] if len(source_parts) > 2 and source_parts[2] else None
+    try:
+        metadata = json.loads(unquote(source_parts[3])) if len(source_parts) > 3 and source_parts[3] else {}
+    except (json.JSONDecodeError, ValueError):
+        metadata = {}
 
     return {
         "skills":      skills,
         "source":      source,
         "target_role": target_role,
         "resume_filename": resume_filename,
+        "education": metadata.get("education", []),
+        "education_level": metadata.get("education_level"),
+        "years_experience": metadata.get("years_experience"),
+        "seniority_level": metadata.get("seniority_level"),
         "created_at":  profile.created_at.isoformat()
     }
 

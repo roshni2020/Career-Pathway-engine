@@ -34,7 +34,10 @@ from core.custom_roles_engine import (
     list_all_roles_combined, is_custom_role,
     list_custom_roles, custom_roadmap, custom_skill_roi
 )
-from ragx.rag_explainer import explain_skill_gap, explain_roadmap, explain_courses, chat_reply
+from ragx.rag_explainer import (
+    app_help_reply, career_fallback_reply, explain_skill_gap,
+    explain_roadmap, explain_courses, chat_reply,
+)
 from ragx.retriever import CareerRetriever, public_sources
 from core.anthropic_client import get_api_key as _get_api_key
 from recommender.course_recommender import get_courses_for_skills, _get_api_key as _get_yt_key
@@ -309,6 +312,12 @@ def skill_gap(request: SkillGapRequest, db: Session = Depends(get_db),
         db, current_user.id, request.skills, request.target_role,
         source=latest.get("source") if same_profile else "manual",
         resume_filename=latest.get("resume_filename") if same_profile else None,
+        metadata={
+            "education": latest.get("education", []),
+            "education_level": latest.get("education_level"),
+            "years_experience": latest.get("years_experience"),
+            "seniority_level": latest.get("seniority_level"),
+        } if same_profile else None,
     )
     return {**result, "explanation": explanation, "sources": sources}
 
@@ -556,6 +565,11 @@ def _detect_role_in_message(message):
 def chat(request: ChatRequest, db: Session = Depends(get_db),
          current_user=Depends(get_current_user), _rl=Depends(rate_limit)):
     history = _chat_sessions.setdefault(request.session_id, [])
+    help_reply = app_help_reply(request.message)
+    if help_reply:
+        history.append({"role": "user", "text": request.message})
+        history.append({"role": "bot", "text": help_reply})
+        return {"response": help_reply, "sources": [], "degraded": False}
 
     # Ground the reply in the user's saved profile, when there is one.
     # Identity comes from the verified auth token, never from the
@@ -585,9 +599,14 @@ def chat(request: ChatRequest, db: Session = Depends(get_db),
             user_name=request.user_name, api_key=ant_key,
             profile_context=profile_context, evidence=evidence
         )
-    except Exception:
+    except Exception as exc:
         logger.exception("Chat failed")
-        raise HTTPException(status_code=500, detail="Chat failed")
+        return {
+            "response": career_fallback_reply(profile_context),
+            "sources": [],
+            "degraded": True,
+            "error": type(exc).__name__,
+        }
 
     history.append({"role": "user", "text": request.message})
     history.append({"role": "bot", "text": reply})
@@ -678,6 +697,12 @@ async def upload_resume(file: UploadFile = File(...), target_role: Optional[str]
     save_skill_profile_with_role(
         db, current_user.id, parse_result["skills"], target_role=target_role,
         source="resume_upload", resume_filename=os.path.basename(file.filename),
+        metadata={
+            "education": parse_result.get("education", []),
+            "education_level": parse_result.get("education_level"),
+            "years_experience": parse_result.get("years_experience"),
+            "seniority_level": parse_result.get("seniority_level"),
+        },
     )
 
     return {
