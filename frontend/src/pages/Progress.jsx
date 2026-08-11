@@ -36,6 +36,8 @@ export default function Progress() {
     (acc[item.target_role] ??= []).push(item);
     return acc;
   }, {});
+  const completedTotal = items.filter(item => item.completed).length;
+  const overallProgress = items.length ? Math.round(completedTotal / items.length * 100) : 0;
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl p-8">
@@ -46,6 +48,20 @@ export default function Progress() {
           <p className="text-sm text-muted-foreground">Your checklist across every role you've analysed</p>
         </div>
       </div>
+
+      {items.length > 0 && (
+        <Card className="mb-6 border-primary/30 bg-primary/5">
+          <CardContent className="p-5">
+            <div className="mb-2 flex justify-between text-sm">
+              <span className="font-medium text-foreground">Overall learning progress</span>
+              <span className="font-semibold text-primary">{completedTotal}/{items.length} · {overallProgress}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-primary" style={{ width: `${overallProgress}%` }} />
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {Object.keys(byRole).length === 0 ? (
         <Card><CardContent className="p-10 text-center text-sm text-muted-foreground">No checklist items yet — run a skill-gap analysis to generate one.</CardContent></Card>

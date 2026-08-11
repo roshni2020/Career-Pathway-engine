@@ -47,7 +47,7 @@ export default function Roadmap() {
   useEffect(() => {
     if (!state?.skills || !state?.role) { navigate('/'); return; }
 
-    getRoadmap({ skills: state.skills, target_role: state.role, n_steps: 3, explain: true })
+    getRoadmap({ skills: state.skills, target_role: state.role, n_steps: 3, explain: false })
       .then(r => {
         setData(r.data);
         const flowNodes = r.data.nodes.map((n, i) => ({

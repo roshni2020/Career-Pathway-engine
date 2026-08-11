@@ -5,7 +5,7 @@ import {
   CheckCircle2, XCircle, TrendingUp, Sparkles, ExternalLink,
   MessageSquareQuote, ArrowRight, GraduationCap, ArrowLeft, LineChart,
 } from 'lucide-react';
-import { getSkillGap, getJobDemand, saveAnalysis } from '../api';
+import { getSkillGap, getJobDemand, saveAnalysis, initChecklist } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -69,9 +69,15 @@ export default function Analysis() {
             match_score: r.data.match_score,
             result_json: r.data,
           }).catch(() => {});
+          initChecklist({
+            user_id: parseInt(userId), target_role: state.role,
+            skills: r.data.missing_skills || [],
+          }).catch(() => {});
         }
       })
-      .catch(e => setError(e.response?.data?.detail || 'Something went wrong'))
+      .catch(e => setError(e.response?.data?.detail || (e.request
+        ? 'Could not reach the EvidPath API. Check your connection and try again.'
+        : 'Analysis could not be completed.')))
       .finally(() => setLoading(false));
   }, [navigate, state]);
 

@@ -6,14 +6,14 @@ import {
   ListChecks, Sparkles, ExternalLink, CheckCircle2, Circle,
 } from 'lucide-react';
 import {
-  getSkillGap, uploadResume, getRoles, getChecklist, updateChecklist,
-  initChecklist, hiddenRoles, getSkillRoi,
+  getSkillGap, uploadResume, getRoles, getProfile, getChecklist, updateChecklist,
+  initChecklist, hiddenRoles, getSkillRoi, saveAnalysis,
 } from '../api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { ErrorText, EmptyState } from '../components/ui/feedback';
-import { cn } from '../lib/utils';
+import { cn, saveLastQuery } from '../lib/utils';
 
 // Tailwind's JIT scanner needs literal class strings, not interpolated ones
 // (`bg-${accent}/10` would never make it into the generated CSS) — so the
@@ -66,6 +66,16 @@ export default function Dashboard() {
   useEffect(() => {
     if (!userId) { navigate('/login'); return; }
     getRoles().then(r => setRoles(r.data.roles)).catch(() => {});
+    getProfile(userId).then(({ data }) => {
+      if (!data.skills?.length) return;
+      setSkills(data.skills.join(', '));
+      setRole(data.target_role || '');
+      setParsed({ skills: data.skills, resume_filename: data.resume_filename });
+      if (data.target_role) getChecklist(userId, data.target_role).then(res => {
+        setChecklist(res.data.items);
+        setProgress(res.data.progress);
+      }).catch(() => {});
+    }).catch(() => {});
   }, [navigate, userId]);
 
   const loadChecklist = async (targetRole) => {
@@ -95,6 +105,11 @@ export default function Dashboard() {
     try {
       const res = await getSkillGap({ skills: skillList, target_role: role, explain: false });
       setGapData(res.data);
+      saveLastQuery(skillList, role);
+      saveAnalysis({
+        user_id: parseInt(userId), target_role: role, skills: skillList,
+        match_score: res.data.match_score, result_json: res.data,
+      }).catch(() => {});
 
       const missingSkills = res.data.missing_skills || [];
       await initChecklist({ user_id: parseInt(userId), target_role: role, skills: missingSkills });
@@ -121,11 +136,11 @@ export default function Dashboard() {
     if (!file?.name.endsWith('.pdf')) { setError('PDF only'); return; }
     setUploading(true); setError('');
     try {
-      const res = await uploadResume(file, userId);
+      const res = await uploadResume(file, role);
       setParsed(res.data);
       setSkills(res.data.skills.join(', '));
     } catch (e) {
-      setError('Could not parse resume');
+      setError(e.response?.data?.detail || 'Could not parse resume');
     }
     setUploading(false);
   };

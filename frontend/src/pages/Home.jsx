@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FileText, CheckCircle2, Route, Compass, ArrowRight } from 'lucide-react';
-import { uploadResume, getRoles, analyzeProjects } from '../api';
+import { uploadResume, getRoles, getProfile, analyzeProjects } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ErrorText } from '../components/ui/feedback';
@@ -21,9 +21,17 @@ export default function Home() {
   const [projects, setProjects] = useState('');
   const [evidence, setEvidence] = useState([]);
   const [projectSummary, setProjectSummary] = useState(null);
+  const [savedProfile, setSavedProfile] = useState(null);
 
   React.useEffect(() => {
     getRoles().then(r => setRoles(r.data.roles)).catch(() => {});
+    const userId = localStorage.getItem('user_id');
+    if (userId) getProfile(userId).then(({ data }) => {
+      if (!data.skills?.length) return;
+      setSavedProfile(data);
+      setSkills(data.skills.join(', '));
+      if (data.target_role) setRole(data.target_role);
+    }).catch(() => {});
   }, []);
 
   const handleAnalyse = () => {
@@ -44,11 +52,14 @@ export default function Home() {
     setLoading(true);
     setError('');
     try {
-      const res = await uploadResume(file);
+      const res = await uploadResume(file, role);
       setParsed(res.data);
+      setSavedProfile({ skills: res.data.skills, source: 'resume_upload', resume_filename: file.name });
       setSkills(res.data.skills.join(', '));
     } catch (e) {
-      setError('Could not parse resume. Make sure it is a text-based PDF.');
+      setError(e.response?.data?.detail || (e.request
+        ? 'Could not reach the EvidPath API. Please try again.'
+        : 'Could not parse resume.'));
     }
     setLoading(false);
   };
@@ -86,6 +97,18 @@ export default function Home() {
           career roadmap, and free course recommendations — powered by real occupational data.
         </p>
       </div>
+
+      {savedProfile?.skills?.length > 0 && !parsed && (
+        <Card className="mb-4 border-success/30 bg-success/5">
+          <CardContent className="p-5">
+            <p className="text-sm font-medium text-success">Saved profile loaded</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {savedProfile.resume_filename || 'Your saved skills'} · {savedProfile.skills.length} skills
+              {savedProfile.target_role && ` · ${savedProfile.target_role}`}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Upload zone */}
       <Card

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("career_helper")
 
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Header, Request
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from jose import JWTError
@@ -51,10 +51,10 @@ from api.db import (
     get_user_by_id, get_checklist, upsert_checklist_item,
     delete_checklist_item, get_checklist_progress,
     get_latest_profile_with_role, save_skill_profile_with_role,
-    get_or_create_google_user, save_feedback
+    get_or_create_google_user, save_feedback, create_password_reset, use_password_reset
 )
 from api.models import (
-    RegisterRequest, LoginRequest, AuthResponse,
+    RegisterRequest, LoginRequest, AuthResponse, ForgotPasswordRequest, ResetPasswordRequest,
     SkillGapRequest, CompareRequest, RoleOverviewRequest,
     CoursesRequest, RoadmapRequest, SaveAnalysisRequest, RoleFamilyRequest
 )
@@ -223,6 +223,26 @@ def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
     return AuthResponse(token=token, user_id=user.id, name=user.name, email=user.email)
 
 
+@app.post("/api/forgot-password")
+def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db), _rl=Depends(rate_limit)):
+    token = create_password_reset(db, request.email)
+    if token:
+        app_url = os.environ.get("FRONTEND_URL", "https://evidpath.com").rstrip("/")
+        _send_email(
+            request.email,
+            "Reset your EvidPath password",
+            f"Reset your password within 30 minutes: {app_url}/reset-password?token={token}",
+        )
+    return {"reset_requested": True}
+
+
+@app.post("/api/reset-password")
+def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db), _rl=Depends(rate_limit)):
+    if not use_password_reset(db, request.token, request.password):
+        raise HTTPException(status_code=400, detail="This reset link is invalid or expired")
+    return {"password_reset": True}
+
+
 def _send_email(to, subject, text):
     api_key = os.environ.get("RESEND_API_KEY")
     from_email = os.environ.get("EMAIL_FROM")
@@ -264,7 +284,8 @@ def feedback(request: FeedbackRequest, db: Session = Depends(get_db),
 
 # ── Core analysis ──────────────────────────────────────────────────────────
 @app.post("/api/skill-gap")
-def skill_gap(request: SkillGapRequest, current_user=Depends(get_current_user), _rl=Depends(rate_limit)):
+def skill_gap(request: SkillGapRequest, db: Session = Depends(get_db),
+              current_user=Depends(get_current_user), _rl=Depends(rate_limit)):
     result = smart_skill_gap(request.skills, request.target_role, mapper=skill_mapper)
     if not result or "message" in result:
         raise HTTPException(status_code=404, detail=result.get("message", "Role not found"))
@@ -280,6 +301,15 @@ def skill_gap(request: SkillGapRequest, current_user=Depends(get_current_user), 
         except Exception:
             explanation = None
 
+    latest = get_latest_profile_with_role(db, current_user.id)
+    requested = {s.strip().lower() for s in request.skills if s.strip()}
+    saved = {s.strip().lower() for s in latest.get("skills", []) if s.strip()}
+    same_profile = bool(saved) and requested == saved
+    save_skill_profile_with_role(
+        db, current_user.id, request.skills, request.target_role,
+        source=latest.get("source") if same_profile else "manual",
+        resume_filename=latest.get("resume_filename") if same_profile else None,
+    )
     return {**result, "explanation": explanation, "sources": sources}
 
 
@@ -611,7 +641,8 @@ def analyze_projects(request: ProjectAnalysisRequest, current_user=Depends(get_c
     }
 
 @app.post("/api/upload-resume")
-async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_db),
+async def upload_resume(file: UploadFile = File(...), target_role: Optional[str] = Form(None),
+                        db: Session = Depends(get_db),
                         current_user=Depends(get_current_user), _rl=Depends(rate_limit)):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
@@ -623,6 +654,12 @@ async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_
     try:
         ant_key      = _get_api_key()
         parse_result = parse_resume_from_bytes(pdf_bytes, api_key=ant_key)
+    except ValueError:
+        logger.exception("Resume text extraction failed")
+        raise HTTPException(status_code=400, detail="No readable text was found in this PDF")
+    except (PermissionError, RuntimeError, _requests.RequestException):
+        logger.exception("Resume AI extraction failed")
+        raise HTTPException(status_code=502, detail="Resume AI extraction is temporarily unavailable")
     except Exception:
         logger.exception("Resume parsing failed")
         raise HTTPException(status_code=500, detail="Resume parsing failed")
@@ -638,7 +675,10 @@ async def upload_resume(file: UploadFile = File(...), db: Session = Depends(get_
     # of needing the resume re-parsed every session. Identity comes from the
     # verified auth token; a client-supplied user_id would let anyone
     # overwrite someone else's profile.
-    save_skill_profile_with_role(db, current_user.id, parse_result["skills"], source="resume_upload")
+    save_skill_profile_with_role(
+        db, current_user.id, parse_result["skills"], target_role=target_role,
+        source="resume_upload", resume_filename=os.path.basename(file.filename),
+    )
 
     return {
         **parse_result,

@@ -5,6 +5,7 @@ import { login, register, googleLogin } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { ErrorText } from '../components/ui/feedback';
+import { Eye, EyeOff } from 'lucide-react';
 
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 
@@ -49,6 +50,7 @@ export default function Login({ embedded = false }) {
   const [password, setPassword] = useState('');
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const storeSession = useCallback((res) => {
     const { token, user_id, name: userName } = res.data;
@@ -115,13 +117,22 @@ export default function Login({ embedded = false }) {
 
             <div>
               <label className="mb-1.5 block text-xs font-medium text-muted-foreground">PASSWORD</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleSubmit()}
+                  className="pr-11"
+                />
+                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(v => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+              {isLogin && <p className="mt-1.5 text-right text-xs"><a href="/forgot-password" className="text-primary hover:underline">Forgot password?</a></p>}
             </div>
 
             {error && <ErrorText>{error}</ErrorText>}
@@ -143,6 +154,7 @@ export default function Login({ embedded = false }) {
                   <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
                 </div>
                 <GoogleSignInButton onCredential={handleGoogleCredential} />
+                <p className="text-center text-xs text-muted-foreground">Google signs you in or creates your account automatically.</p>
               </>
             )}
           </CardContent>

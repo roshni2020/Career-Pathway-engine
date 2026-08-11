@@ -38,6 +38,8 @@ api.interceptors.response.use(
 export const register    = (data)       => api.post('/api/register', data);
 export const login       = (data)       => api.post('/api/login', data);
 export const googleLogin = (credential) => api.post('/api/auth/google', { credential });
+export const forgotPassword = (email) => api.post('/api/forgot-password', { email });
+export const resetPassword = (token, password) => api.post('/api/reset-password', { token, password });
 
 // Roles
 export const getRoles = ()        => api.get('/api/roles');
@@ -55,10 +57,10 @@ export const getJobDemand   = (data) => api.post('/api/job-demand', data);
 export const getJobPostings = (data) => api.post('/api/job-postings', data);
 
 // Resume
-export const uploadResume = (file, userId) => {
+export const uploadResume = (file, targetRole = '') => {
   const form = new FormData();
   form.append('file', file);
-  if (userId) form.append('user_id', userId);
+  if (targetRole) form.append('target_role', targetRole);
   return api.post('/api/upload-resume', form, {
     headers: { 'Content-Type': 'multipart/form-data' }
   });

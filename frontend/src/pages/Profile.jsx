@@ -48,6 +48,7 @@ export default function Profile() {
             <>
               <p className="mb-3 text-xs text-muted-foreground">
                 {profile.source === 'resume_upload' ? 'From your uploaded resume' : 'Manually entered'}
+                {profile.resume_filename && <> · <strong className="text-foreground">{profile.resume_filename}</strong></>}
                 {profile.target_role && <> · last analysed against <strong className="text-foreground">{profile.target_role}</strong></>}
                 {profile.created_at && <> · {new Date(profile.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</>}
               </p>
@@ -58,7 +59,7 @@ export default function Profile() {
           ) : (
             <div>
               <p className="mb-3 text-sm text-muted-foreground">No skill profile saved yet — upload a resume or run a skill-gap analysis.</p>
-              <Button size="sm" onClick={() => navigate('/')}>Get started</Button>
+              <Button size="sm" onClick={() => navigate('/analyze')}>Get started</Button>
             </div>
           )}
         </CardContent>

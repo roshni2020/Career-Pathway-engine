@@ -11,6 +11,8 @@ import Discover  from './pages/Discover';
 import JobMarket from './pages/JobMarket';
 import JobPostings from './pages/JobPostings';
 import Login     from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import SkillROI  from './pages/SkillROI';
 import SavedAnalyses  from './pages/SavedAnalyses';
@@ -40,7 +42,7 @@ export default function App() {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isPublic = pathname === '/' || pathname === '/login';
+  const isPublic = ['/', '/login', '/forgot-password', '/reset-password'].includes(pathname);
   return (
       <div className="min-h-screen bg-background text-foreground">
         {!isPublic && <Sidebar />}
@@ -48,6 +50,8 @@ function AppShell() {
           <Routes>
             <Route path="/"          element={<Landing />} />
             <Route path="/login"     element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/analyze"   element={gated(<Home />)} />
             <Route path="/about"     element={gated(<About />)} />
             <Route path="/analysis"  element={gated(<Analysis />)} />

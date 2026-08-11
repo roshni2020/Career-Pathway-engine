@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bookmark, ArrowRight } from 'lucide-react';
-import { getHistory } from '../api';
+import { getHistory, getProfile } from '../api';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
@@ -12,12 +12,16 @@ export default function SavedAnalyses() {
   const userId    = localStorage.getItem('user_id');
 
   const [analyses, setAnalyses] = useState(null);
+  const [profile,  setProfile]  = useState(null);
   const [error,    setError]    = useState('');
 
   useEffect(() => {
     if (!userId) { navigate('/login'); return; }
-    getHistory(userId)
-      .then(r => setAnalyses(r.data.analyses))
+    Promise.all([getHistory(userId), getProfile(userId)])
+      .then(([history, savedProfile]) => {
+        setAnalyses(history.data.analyses);
+        setProfile(savedProfile.data);
+      })
       .catch(() => setError('Could not load saved analyses'));
   }, [navigate, userId]);
 
@@ -34,11 +38,23 @@ export default function SavedAnalyses() {
         </div>
       </div>
 
+      {profile?.skills?.length > 0 && (
+        <Card className="mb-6 border-primary/30 bg-primary/5">
+          <CardContent className="p-5">
+            <p className="text-sm font-medium text-foreground">Current résumé profile</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {profile.resume_filename || 'Saved skill profile'} · {profile.skills.length} skills
+              {profile.target_role && <> · latest target: <strong>{profile.target_role}</strong></>}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {analyses.length === 0 ? (
         <Card>
           <CardContent className="p-10 text-center">
             <p className="mb-4 text-sm text-muted-foreground">No saved analyses yet — run a skill-gap analysis while logged in and it'll show up here.</p>
-            <Button onClick={() => navigate('/')}>Run an analysis</Button>
+            <Button onClick={() => navigate('/analyze')}>Run an analysis</Button>
           </CardContent>
         </Card>
       ) : (

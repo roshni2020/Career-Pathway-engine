@@ -6,6 +6,7 @@
 
 import os
 import json
+import hashlib
 import secrets
 import warnings
 from datetime import datetime, timedelta
@@ -106,6 +107,16 @@ class Feedback(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id         = Column(Integer, primary_key=True, index=True)
+    user_id    = Column(Integer, ForeignKey("users.id"), nullable=False)
+    token_hash = Column(String, unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used       = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 # ── DB init ────────────────────────────────────────────────────────────────
 
 def init_db():
@@ -177,6 +188,36 @@ def get_or_create_google_user(db, email: str, name: str):
     return create_user(db, email, name, password=secrets.token_hex(32))
 
 
+def create_password_reset(db, email: str):
+    user = get_user_by_email(db, email)
+    if not user:
+        return None
+    token = secrets.token_urlsafe(32)
+    item = PasswordResetToken(
+        user_id=user.id,
+        token_hash=hashlib.sha256(token.encode()).hexdigest(),
+        expires_at=datetime.utcnow() + timedelta(minutes=30),
+    )
+    db.add(item); db.commit()
+    return token
+
+
+def use_password_reset(db, token: str, new_password: str):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    item = db.query(PasswordResetToken).filter(
+        PasswordResetToken.token_hash == token_hash,
+        PasswordResetToken.used.is_(False),
+        PasswordResetToken.expires_at > datetime.utcnow(),
+    ).first()
+    if not item:
+        return False
+    user = get_user_by_id(db, item.user_id)
+    user.password_hash = hash_password(new_password)
+    item.used = True
+    db.commit()
+    return True
+
+
 # ── Analysis CRUD ──────────────────────────────────────────────────────────
 
 def save_analysis(db, user_id: int, target_role: str,
@@ -201,9 +242,11 @@ def get_user_analyses(db, user_id: int, limit: int = 20):
 # ── Skill Profile CRUD ─────────────────────────────────────────────────────
 
 def save_skill_profile_with_role(db, user_id: int, skills: list,
-                                  target_role: str = None, source: str = "manual"):
-    """Save skill profile including target role encoded in source field."""
-    combined_source = f"{source}|{target_role}" if target_role else source
+                                  target_role: str = None, source: str = "manual",
+                                  resume_filename: str = None):
+    """Save compact profile metadata in the existing source field."""
+    safe_filename = (resume_filename or "").replace("|", "_")
+    combined_source = "|".join([source, target_role or "", safe_filename]).rstrip("|")
     profile = SkillProfile(
         user_id=user_id,
         skills_json=json.dumps(skills),
@@ -221,17 +264,19 @@ def get_latest_profile_with_role(db, user_id: int):
         .first()
     )
     if not profile:
-        return {"skills": [], "source": None, "target_role": None}
+        return {"skills": [], "source": None, "target_role": None, "resume_filename": None}
 
     skills       = json.loads(profile.skills_json)
-    source_parts = profile.source.split("|") if profile.source else ["manual"]
+    source_parts = profile.source.split("|", 2) if profile.source else ["manual"]
     source       = source_parts[0]
-    target_role  = source_parts[1] if len(source_parts) > 1 else None
+    target_role  = source_parts[1] if len(source_parts) > 1 and source_parts[1] else None
+    resume_filename = source_parts[2] if len(source_parts) > 2 and source_parts[2] else None
 
     return {
         "skills":      skills,
         "source":      source,
         "target_role": target_role,
+        "resume_filename": resume_filename,
         "created_at":  profile.created_at.isoformat()
     }
 

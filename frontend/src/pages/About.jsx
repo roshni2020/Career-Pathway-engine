@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Gauge, Route, GraduationCap, FileText, TrendingUp,
-  MessageSquareQuote, ListChecks, Compass,
+  MessageSquareQuote, ListChecks, Compass, FolderCheck,
 } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -12,6 +12,7 @@ import { sendFeedback } from '../api';
 const FEATURES = [
   { icon: FileText,          title: 'Resume parsing',      desc: 'Upload a PDF and get your skills extracted automatically — no manual typing.' },
   { icon: Gauge,              title: 'Skill gap analysis',  desc: 'See exactly how you match a target role, backed by real O*NET occupational data.' },
+  { icon: FolderCheck,         title: 'Project evidence',    desc: 'Add evidence from projects without allowing AI to invent the numerical score.' },
   { icon: Route,               title: 'Career roadmaps',     desc: 'A step-by-step path through realistic stepping-stone roles to your target job.' },
   { icon: GraduationCap,       title: 'Free course finder',  desc: 'Curated YouTube courses for each missing skill, ranked and explained.' },
   { icon: TrendingUp,          title: 'Live job market data', desc: 'Real posting counts and skill demand, not just static importance scores.' },
@@ -41,7 +42,7 @@ export default function About() {
     >
       <div className="mb-10 text-center">
         <h1 className="mb-4 font-['DM_Serif_Display'] text-4xl leading-tight text-foreground">
-          About <span className="text-primary">Career AI</span>
+          About <span className="text-primary">EvidPath</span>
         </h1>
         <p className="mx-auto max-w-xl text-base text-muted-foreground">
           Most career advice is generic. This tool isn't — it compares your actual skills
@@ -55,7 +56,7 @@ export default function About() {
           <h2 className="mb-2 text-lg font-semibold text-foreground">The idea</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Job descriptions list requirements; they rarely tell you how close you already are,
-            or what to learn next in what order. Career AI closes that loop: parse a resume or
+            or what to learn next in what order. EvidPath closes that loop: parse a resume or
             list your skills, pick a target role — from the U.S. Department of Labor's O*NET
             database or a curated set of modern tech roles (AI Engineer, DevOps, Data Engineer,
             and more) — and get a match score, a ranked list of skills to learn, a roadmap of
@@ -85,11 +86,11 @@ export default function About() {
       <Card className="border-primary/30 bg-primary/5">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <p className="text-sm font-medium text-foreground">Try the skill gap analysis free — no account needed.</p>
-            <p className="text-xs text-muted-foreground">Create an account to save your progress, checklist, and history.</p>
+            <p className="text-sm font-medium text-foreground">Sign in to build your evidence-based career plan.</p>
+            <p className="text-xs text-muted-foreground">Your résumé-derived skills, target roles, analyses, and checklist stay tied to your profile.</p>
           </div>
           <div className="flex gap-2">
-            <Link to="/"><Button variant="secondary">Try it now</Button></Link>
+            <Link to="/analyze"><Button variant="secondary">New analysis</Button></Link>
             <Link to="/login"><Button>Log in / Sign up</Button></Link>
           </div>
         </CardContent>

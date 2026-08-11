@@ -174,12 +174,15 @@ Create a root `.env` file for the backend.
 ```env
 DATABASE_URL=sqlite:///./career_helper.db
 SECRET_KEY=replace-with-a-long-random-secret
+LLM_PROVIDER=openai
+OPENAI_API_KEY=
 ANTHROPIC_API_KEY=
 YOUTUBE_API_KEY=
 GOOGLE_CLIENT_ID=
 RESEND_API_KEY=
 EMAIL_FROM="EvidPath <noreply@evidpath.com>"
 OWNER_EMAIL=
+FRONTEND_URL=https://evidpath.com
 ```
 
 For the frontend, configure:
