@@ -4,27 +4,29 @@
 # plain dicts returned straight from the engine layer.
 # ──────────────────────────────────────────────────────────────────────────
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
 
 # ── Auth schemas ───────────────────────────────────────────────────────────
 
 class RegisterRequest(BaseModel):
-    email:    str
-    password: str
-    name:     str
+    model_config = ConfigDict(str_strip_whitespace=True)
+    email: str = Field(..., min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(..., min_length=8, max_length=72)
+    name: str = Field(..., min_length=1, max_length=100)
 
 class LoginRequest(BaseModel):
-    email:    str
-    password: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+    email: str = Field(..., min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(..., min_length=1, max_length=72)
 
 class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 class ResetPasswordRequest(BaseModel):
-    token: str
-    password: str = Field(..., min_length=8)
+    token: str = Field(..., min_length=32, max_length=256)
+    password: str = Field(..., min_length=8, max_length=72)
 
 class AuthResponse(BaseModel):
     token:   str

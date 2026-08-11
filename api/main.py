@@ -8,6 +8,7 @@ import sys
 import json
 import time
 import logging
+import ipaddress
 from collections import defaultdict, deque
 from functools import lru_cache
 from dotenv import load_dotenv
@@ -22,7 +23,7 @@ logger = logging.getLogger("career_helper")
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from jose import JWTError
+from jwt import InvalidTokenError
 
 from core.engine import (
     compare_roles, get_role_overview, hidden_roles, skill_roi, list_all_roles,
@@ -75,9 +76,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins     = [
         "http://localhost:3000", "http://localhost:5173",
-        "https://frontend-red-ten-42.vercel.app",
         "https://evidpath.vercel.app",
-        "https://34-235-143-6.sslip.io",
         "https://evidpath.com", "https://www.evidpath.com",
     ],
     allow_credentials = True,
@@ -121,7 +120,7 @@ def get_current_user(authorization: str = Header(None), db: Session = Depends(ge
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
         return user
-    except JWTError:
+    except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise HTTPException(status_code=401, detail="Invalid token")
 
 
@@ -151,15 +150,34 @@ _RATE_LIMIT_WINDOW_S = 60
 _RATE_LIMIT_MAX_REQUESTS = 20
 _rate_limit_hits = defaultdict(deque)
 
-def rate_limit(request: Request):
-    client_ip = request.client.host if request.client else "unknown"
+
+def _client_ip(request: Request):
+    """Use proxy headers only when the deployment explicitly trusts its proxy."""
+    if os.environ.get("TRUST_PROXY_HEADERS", "").lower() in {"1", "true", "yes"}:
+        forwarded = request.headers.get("x-forwarded-for", "").split(",", 1)[0].strip()
+        try:
+            return str(ipaddress.ip_address(forwarded))
+        except ValueError:
+            pass
+    return request.client.host if request.client else "unknown"
+
+
+def _enforce_rate_limit(request, bucket, max_requests, window_s):
     now = time.monotonic()
-    hits = _rate_limit_hits[client_ip]
-    while hits and now - hits[0] > _RATE_LIMIT_WINDOW_S:
+    hits = _rate_limit_hits[(bucket, _client_ip(request))]
+    while hits and now - hits[0] > window_s:
         hits.popleft()
-    if len(hits) >= _RATE_LIMIT_MAX_REQUESTS:
+    if len(hits) >= max_requests:
         raise HTTPException(status_code=429, detail="Too many requests — please slow down")
     hits.append(now)
+
+def rate_limit(request: Request):
+    _enforce_rate_limit(request, "paid", _RATE_LIMIT_MAX_REQUESTS, _RATE_LIMIT_WINDOW_S)
+
+
+def auth_rate_limit(request: Request):
+    path = request.scope.get("path", "auth")
+    _enforce_rate_limit(request, f"auth:{path}", 10, 300)
 
 
 # ── Health check ───────────────────────────────────────────────────────────
@@ -180,7 +198,7 @@ def get_roles():
 
 # ── Auth ───────────────────────────────────────────────────────────────────
 @app.post("/api/register", response_model=AuthResponse)
-def register(request: RegisterRequest, db: Session = Depends(get_db)):
+def register(request: RegisterRequest, db: Session = Depends(get_db), _rl=Depends(auth_rate_limit)):
     user = create_user(db, request.email, request.name, request.password)
     if not user:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -190,7 +208,7 @@ def register(request: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/login", response_model=AuthResponse)
-def login(request: LoginRequest, db: Session = Depends(get_db)):
+def login(request: LoginRequest, db: Session = Depends(get_db), _rl=Depends(auth_rate_limit)):
     user = authenticate_user(db, request.email, request.password)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password")
@@ -205,7 +223,7 @@ class GoogleLoginRequest(PydanticBase):
 
 
 @app.post("/api/auth/google", response_model=AuthResponse)
-def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
+def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db), _rl=Depends(auth_rate_limit)):
     if not GOOGLE_CLIENT_ID:
         raise HTTPException(status_code=503, detail="Google login is not configured")
 
@@ -228,7 +246,7 @@ def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/api/forgot-password")
-def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db), _rl=Depends(rate_limit)):
+def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db), _rl=Depends(auth_rate_limit)):
     token = create_password_reset(db, request.email)
     if token:
         app_url = os.environ.get("FRONTEND_URL", "https://evidpath.com").rstrip("/")
@@ -241,7 +259,7 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
 
 
 @app.post("/api/reset-password")
-def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db), _rl=Depends(rate_limit)):
+def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db), _rl=Depends(auth_rate_limit)):
     if not use_password_reset(db, request.token, request.password):
         raise HTTPException(status_code=400, detail="This reset link is invalid or expired")
     return {"password_reset": True}
@@ -565,7 +583,12 @@ def _detect_role_in_message(message):
 @app.post("/api/chat")
 def chat(request: ChatRequest, db: Session = Depends(get_db),
          current_user=Depends(get_current_user), _rl=Depends(rate_limit)):
-    history = _chat_sessions.setdefault(request.session_id, [])
+    # History is keyed by the verified auth identity, never by the
+    # client-supplied session_id — otherwise an authenticated attacker could
+    # pass another user's id as session_id and read/pollute their chat
+    # history (IDOR).
+    session_key = f"user:{current_user.id}"
+    history = _chat_sessions.setdefault(session_key, [])
     help_reply = app_help_reply(request.message)
     if help_reply:
         history.append({"role": "user", "text": request.message})
@@ -622,8 +645,11 @@ def chat(request: ChatRequest, db: Session = Depends(get_db),
 
 
 @app.post("/api/chat/reset")
-def chat_reset(request: ChatResetRequest):
-    _chat_sessions.pop(request.session_id, None)
+def chat_reset(request: ChatResetRequest, current_user=Depends(get_current_user)):
+    # Requires auth and only ever clears the caller's own history — previously
+    # this was unauthenticated and let anyone wipe any user's session by
+    # guessing session_id.
+    _chat_sessions.pop(f"user:{current_user.id}", None)
     return {"reset": True}
 
 
